@@ -58,9 +58,10 @@
   .btn-primary { padding:16px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; width:100%; margin-top:10px; letter-spacing:1px; transition:0.3s;}
   .btn-primary:disabled { opacity:0.5; cursor:not-allowed;}
   
+  /* Group Card View */
   .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); cursor:pointer; transition:0.2s; position:relative;}
   .group-card:hover { border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow);}
-  .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800; padding-right:60px;}
+  .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800; padding-right:70px;}
   .group-card p { margin:0 0 6px; font-size:.9rem; color:var(--muted); line-height:1.4;}
   .group-card p strong { color:var(--txt); }
   
@@ -409,25 +410,25 @@ async function loadExistingGroups() {
   }
 
   listDiv.innerHTML = allGroups.map(g => `
-    <div class="group-card" style="position:relative;">
-      <div onclick="viewGroupDetails('${g.id}')">
-        <h3>${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
+    <div class="group-card" style="position:relative; padding-bottom: 20px;">
+      <div onclick="viewGroupDetails('${g.id}')" style="cursor:pointer;">
+        <h3 style="margin-right: 80px; margin-bottom: 10px;">${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
         <p><strong>Total Teams:</strong> ${g.teams.length} / 12</p>
       </div>
-      <button class="del-group-btn" data-id="${g.id}" style="position:absolute; top:20px; right:20px; padding:6px 10px; background:rgba(255,77,94,0.1); color:#ff4d5e; border:1px solid #ff4d5e; border-radius:6px; cursor:pointer; font-weight:bold; font-size:.75rem;">DELETE</button>
+      <button class="del-group-btn" data-id="${g.id}" style="position:absolute; top:20px; right:15px; padding:6px 12px; background:rgba(255,77,94,0.1); color:#ff4d5e; border:1px solid #ff4d5e; border-radius:6px; cursor:pointer; font-weight:bold; font-size:.75rem;">DELETE</button>
     </div>
   `).join('');
 
   // Attach Delete Event
   listDiv.querySelectorAll('.del-group-btn').forEach(btn => {
     btn.addEventListener('click', async (e) => {
-      e.stopPropagation(); // Prevent card click
+      e.stopPropagation(); 
       if (!confirm('Are you sure you want to completely remove this group?')) return;
       btn.disabled = true;
       btn.textContent = '...';
       try {
         await deleteDoc(doc(db, 'groups', btn.dataset.id));
-        await loadInitialData(); // Reload groups and update team availability
+        await loadInitialData(); 
       } catch (err) {
         alert('Failed to delete group: ' + err.message);
         btn.disabled = false;
