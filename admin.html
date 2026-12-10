@@ -82,6 +82,9 @@
   .rm-btn:disabled { opacity:.5; cursor:wait; }
 
   .empty { text-align:center; padding:40px 20px; color:var(--muted); font-size:1rem; }
+
+  /* Netlify Badge Hide */
+  div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
 </head>
 <body>
@@ -140,7 +143,7 @@ const firebaseConfig = {
   storageBucket: "sayed-10d11.firebasestorage.app",
   messagingSenderId: "502598539358",
   appId: "1:502598539358:web:8d8f691f6fd99f7bea3ccf",
-  measurementId: "G-QRGK5F3J2L"
+  measurementGId: "G-QRGK5F3J2L"
 };
 
 const app = initializeApp(firebaseConfig);
