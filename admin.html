@@ -100,7 +100,7 @@
     <div class="admin-tools">
       <button class="tool-btn" id="tab-teams">👥 TEAMS</button>
       <button class="tool-btn active-tool" id="tab-group">📁 GROUPS</button>
-      <button class="tool-btn" id="tab-time">⏰ TIME SET</button>
+      <button class="tool-btn" id="tab-time">⏰ TIME & ROOM</button>
       <button class="tool-btn" id="tab-map">🗺️ MAP ADD</button>
     </div>
 
@@ -132,9 +132,9 @@
       <div id="existingGroupsList"></div>
     </div>
 
-    <!-- Time Set Area -->
+    <!-- Time & Room Set Area -->
     <div id="area-time" class="content-area">
-      <h2 style="margin-top:0; color:var(--acc);">Set Match Time</h2>
+      <h2 style="margin-top:0; color:var(--acc);">Set Match Time & Room Details</h2>
       
       <div class="form-group">
         <label>Select Group</label>
@@ -148,7 +148,17 @@
         <input type="datetime-local" id="timeInput">
       </div>
 
-      <button class="btn-primary" id="saveTimeBtn">SAVE TIME</button>
+      <div class="form-group">
+        <label>Room ID</label>
+        <input type="text" id="roomIdInput" placeholder="e.g. 12345678">
+      </div>
+
+      <div class="form-group">
+        <label>Room Password</label>
+        <input type="text" id="roomPassInput" placeholder="e.g. ffmatch">
+      </div>
+
+      <button class="btn-primary" id="saveTimeBtn">SAVE DETAILS</button>
     </div>
 
     <!-- Map Add Area -->
@@ -349,7 +359,6 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
   if (!groupName) return alert('Please enter a group name.');
   if (selectedCheckboxes.length === 0) return alert('Please select at least 1 team.');
   
-  // Need to save team details (name, short, mail, logo) in the group for User 2 to view
   const selectedTeams = Array.from(selectedCheckboxes).map(cb => ({
     id: cb.value,
     name: cb.dataset.name,
@@ -367,6 +376,8 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
       groupName: groupName,
       teams: selectedTeams,
       matchTime: null,
+      roomId: null,
+      roomPass: null,
       maps: [],
       createdAt: serverTimestamp()
     });
@@ -404,7 +415,8 @@ async function loadExistingGroups() {
       <div class="group-card">
         <h3>${escapeHtml(g.groupName)}</h3>
         <p><strong>Teams (${g.teams.length}):</strong> ${g.teams.map(t => escapeHtml(t.short || t.name)).join(', ')}</p>
-        <p><strong>Time:</strong> ${g.matchTime || 'Not set'}</p>
+        <p><strong>Time:</strong> ${g.matchTime ? new Date(g.matchTime).toLocaleString() : 'Not set'}</p>
+        <p><strong>Room:</strong> ${g.roomId ? 'ID: '+escapeHtml(g.roomId)+' | Pass: '+escapeHtml(g.roomPass) : 'Not set'}</p>
         <p><strong>Maps:</strong> ${g.maps && g.maps.length ? g.maps.join(', ') : 'Not set'}</p>
         <button class="del-group-btn" data-id="${g.id}" style="margin-top:8px; padding:6px 12px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:6px; cursor:pointer; font-size:.8rem;">DELETE GROUP</button>
       </div>
@@ -441,19 +453,23 @@ document.getElementById('timeGroupSelect').addEventListener('change', (e) => {
   const groupId = e.target.value;
   if (!groupId) {
     document.getElementById('timeInput').value = '';
+    document.getElementById('roomIdInput').value = '';
+    document.getElementById('roomPassInput').value = '';
     return;
   }
   const group = allGroups.find(g => g.id === groupId);
-  if (group && group.matchTime) {
-    document.getElementById('timeInput').value = group.matchTime; 
-  } else {
-    document.getElementById('timeInput').value = '';
+  if (group) {
+    document.getElementById('timeInput').value = group.matchTime || '';
+    document.getElementById('roomIdInput').value = group.roomId || '';
+    document.getElementById('roomPassInput').value = group.roomPass || '';
   }
 });
 
 document.getElementById('saveTimeBtn').addEventListener('click', async () => {
   const groupId = document.getElementById('timeGroupSelect').value;
   const timeVal = document.getElementById('timeInput').value;
+  const roomId = document.getElementById('roomIdInput').value.trim();
+  const roomPass = document.getElementById('roomPassInput').value.trim();
   
   if (!groupId) return alert('Select a group first.');
   if (!timeVal) return alert('Select a date and time.');
@@ -463,14 +479,18 @@ document.getElementById('saveTimeBtn').addEventListener('click', async () => {
   btn.textContent = 'SAVING...';
 
   try {
-    await updateDoc(doc(db, 'groups', groupId), { matchTime: timeVal });
-    alert('Time saved successfully!');
+    await updateDoc(doc(db, 'groups', groupId), { 
+      matchTime: timeVal,
+      roomId: roomId,
+      roomPass: roomPass
+    });
+    alert('Details saved successfully!');
     await loadExistingGroups(); 
   } catch (err) {
     alert('Error: ' + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'SAVE TIME';
+    btn.textContent = 'SAVE DETAILS';
   }
 });
 
