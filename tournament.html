@@ -102,8 +102,21 @@
   .room-pass-box { 
     background: rgba(0,0,0,0.06); border: 1px dashed #999; padding: 15px; 
     text-align: center; font-weight: 600; color: #444; margin-bottom: 20px; 
-    display: flex; align-items: center; justify-content: center; gap: 10px; 
     border-radius: 6px; font-size: .9rem;
+  }
+  
+  .room-details-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
+  }
+  .room-detail-item {
+    background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 4px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: #111;
+  }
+  .copy-btn {
+    background: var(--accent); color: #000; border: none; padding: 4px 8px;
+    border-radius: 4px; font-size: .75rem; font-weight: 700; cursor: pointer;
+    font-family: 'Hind Siliguri', sans-serif;
   }
   
   .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -283,6 +296,14 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   document.getElementById('loginPass').value = '';
 });
 
+window.copyText = function(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Copied: ' + text);
+  }).catch(err => {
+    alert('Failed to copy. Please select and copy manually.');
+  });
+}
+
 async function loadTournamentData(userEmail) {
   const content = document.getElementById('appContent');
   content.style.display = 'block';
@@ -326,6 +347,24 @@ async function loadTournamentData(userEmail) {
       `).join('');
     } else {
       mapsHtml = `<div style="grid-column:1/-1; text-align:center; color:#888; padding:10px;">Maps not announced yet.</div>`;
+    }
+
+    let roomHtml = '';
+    if (g.roomId && g.roomPass) {
+      roomHtml = `
+        <div class="room-details-grid">
+          <div class="room-detail-item">
+            <span>ID: ${escapeHtml(g.roomId)}</span>
+            <button class="copy-btn" onclick="copyText('${escapeHtml(g.roomId)}')">COPY</button>
+          </div>
+          <div class="room-detail-item">
+            <span>Pass: ${escapeHtml(g.roomPass)}</span>
+            <button class="copy-btn" onclick="copyText('${escapeHtml(g.roomPass)}')">COPY</button>
+          </div>
+        </div>
+      `;
+    } else {
+      roomHtml = `🔒 ম্যাচ শুরু ১০ মিনিট আগে রুম আইডি ও পাসওয়ার্ড এখানে আসবে।`;
     }
 
     const teamsHtml = g.teams.map(t => {
@@ -377,7 +416,7 @@ async function loadTournamentData(userEmail) {
           </div>
 
           <div class="room-pass-box">
-            🔒 ম্যাচ শুরু ১০ মিনিট আগে রুম আইডি ও পাসওয়ার্ড এখানে আসবে।
+            ${roomHtml}
           </div>
 
           <div class="map-grid">
