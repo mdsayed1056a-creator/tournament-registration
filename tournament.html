@@ -7,38 +7,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f0f11;
-    --card-bg: #1c1c22;
-    --paper: #e8e6e1;
-    --paper-dark: #d1cdc5;
-    --accent: #f5c518;
-    --red: #e62934;
-    --txt-dark: #111;
-    --txt-light: #fff;
-    --glow: rgba(245, 197, 24, 0.4);
+    --bg: #0f0f11; --card-bg: #1c1c22; --paper: #e8e6e1; --paper-dark: #d1cdc5;
+    --accent: #f5c518; --red: #e62934; --txt-dark: #111; --txt-light: #fff; --glow: rgba(245, 197, 24, 0.4);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--txt-light);
-    font-family: 'Hind Siliguri', sans-serif;
-    padding-bottom: 40px;
-    -webkit-font-smoothing: antialiased;
-  }
+  body { background: var(--bg); color: var(--txt-light); font-family: 'Hind Siliguri', sans-serif; padding-bottom: 40px; -webkit-font-smoothing: antialiased; }
   .container { max-width: 600px; margin: 0 auto; }
 
-  /* Top Nav */
-  .top-nav {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 20px; background: #000;
-    border-bottom: 2px solid var(--accent);
-    position: sticky; top: 0; z-index: 50;
-  }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #000; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 50; }
   .top-nav .logo { font-family: 'Oswald', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); display: flex; align-items: flex-start; gap: 5px;}
   .top-nav .logo span { color: #fff; font-size: .65rem; display: block; line-height: 1.2; margin-top: 4px;}
   .logout-btn { font-size: .8rem; color: #ff4d5e; background: rgba(255,77,94,0.1); border: 1px solid #ff4d5e; padding: 4px 10px; border-radius: 4px; cursor: pointer; display: none; }
   
-  /* Login Screen */
   #loginScreen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; padding: 20px; }
   .login-box { background: var(--card-bg); border: 1px solid #333; border-radius: 14px; padding: 30px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
   .login-box h2 { margin: 0 0 20px; color: var(--accent); font-family: 'Oswald', sans-serif; letter-spacing: 1px;}
@@ -47,7 +27,6 @@
   .login-box button { width: 100%; padding: 12px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 1rem; letter-spacing: 1px;}
   #loginError { color: var(--red); font-size: .9rem; margin-top: 10px; display: none; }
 
-  /* Disqualified Screen */
   #dqScreen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; padding: 20px; text-align: center; }
   .dq-box { background: rgba(230, 41, 52, 0.1); border: 2px solid var(--red); border-radius: 14px; padding: 40px 30px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(230, 41, 52, 0.2); }
   .dq-icon { font-size: 4rem; margin-bottom: 20px; }
@@ -57,148 +36,84 @@
 
   .round-header { margin: 24px 15px 20px; }
   .round-title { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
-  .round-label { 
-    background: linear-gradient(135deg, #f5c518, #d4a30b); color: #000; 
-    padding: 6px 18px; font-weight: 800; font-size: 1.6rem; font-family: 'Oswald', sans-serif;
-    transform: rotate(-2deg); box-shadow: 3px 3px 0 rgba(0,0,0,0.5); border-radius: 2px;
-    letter-spacing: 1px;
-  }
-  .round-info-box {
-    display: flex; align-items: center; background: linear-gradient(90deg, #15151a, #222); 
-    border: 1px solid #333; border-left: 4px solid var(--accent); padding: 12px;
-    border-radius: 6px;
-  }
-  .round-info-box .group-tag { 
-    background: var(--accent); color: #000; padding: 8px 12px; 
-    font-weight: 800; font-size: 1.1rem; margin-right: 15px; text-align: center; 
-    line-height: 1.1; border-radius: 4px; box-shadow: 0 0 10px var(--glow);
-  }
+  .round-label { background: linear-gradient(135deg, #f5c518, #d4a30b); color: #000; padding: 6px 18px; font-weight: 800; font-size: 1.6rem; font-family: 'Oswald', sans-serif; transform: rotate(-2deg); box-shadow: 3px 3px 0 rgba(0,0,0,0.5); border-radius: 2px; letter-spacing: 1px; }
+  .round-info-box { display: flex; align-items: center; background: linear-gradient(90deg, #15151a, #222); border: 1px solid #333; border-left: 4px solid var(--accent); padding: 12px; border-radius: 6px; }
+  .round-info-box .group-tag { background: var(--accent); color: #000; padding: 8px 12px; font-weight: 800; font-size: 1.1rem; margin-right: 15px; text-align: center; line-height: 1.1; border-radius: 4px; box-shadow: 0 0 10px var(--glow); }
   .round-info-box .info-text h3 { color: var(--accent); font-size: 1.2rem; margin-bottom: 4px; font-weight: 700;}
   .round-info-box .badges { display: flex; gap: 8px; }
   .round-info-box .badges span { border: 1px solid #444; padding: 2px 8px; font-size: .75rem; color: #bbb; border-radius: 4px; background: rgba(255,255,255,0.05);}
 
-  .match-card { 
-    margin: 0 15px 30px; background: var(--paper-dark); color: var(--txt-dark); 
-    border-radius: 8px; position: relative; overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-  }
-  .match-top-bar { 
-    display: flex; justify-content: space-between; align-items: center; 
-    background: #000; color: #fff; padding: 12px 20px; 
-  }
+  .match-card { margin: 0 15px 30px; background: var(--paper-dark); color: var(--txt-dark); border-radius: 8px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  .match-top-bar { display: flex; justify-content: space-between; align-items: center; background: #000; color: #fff; padding: 12px 20px; }
   .match-top-bar .date { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .9rem;}
   .match-top-bar .time-left { color: var(--accent); font-size: .85rem; font-weight: 700; background: rgba(245, 197, 24, 0.1); padding: 2px 8px; border-radius: 4px;}
-  
   .match-card-body { padding: 20px; }
-  .match-type { 
-    background: var(--red); color: #fff; padding: 4px 12px; font-size: .8rem; 
-    font-weight: 800; display: inline-block; margin-bottom: 20px; 
-    border-radius: 4px; box-shadow: 0 2px 8px rgba(230, 41, 52, 0.4);
-  }
-  
-  .match-main-info { 
-    display: flex; justify-content: space-between; align-items: center; 
-    border-bottom: 2px dashed #bbb; padding-bottom: 20px; margin-bottom: 20px; 
-  }
+  .match-type { background: var(--red); color: #fff; padding: 4px 12px; font-size: .8rem; font-weight: 800; display: inline-block; margin-bottom: 20px; border-radius: 4px; }
+  .match-main-info { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #bbb; padding-bottom: 20px; margin-bottom: 20px; }
   .match-main-info h1 { font-family: 'Oswald', sans-serif; font-size: 2rem; font-weight: 700; text-transform: uppercase; color: #111; letter-spacing: 1px;}
   .match-main-info .time-box { text-align: right; }
   .match-main-info .time-box p { font-size: .75rem; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 1px;}
   .match-main-info .time-box h2 { font-family: 'Oswald', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--red); line-height: 1; }
-
-  .room-pass-box { 
-    background: rgba(0,0,0,0.06); border: 1px dashed #999; padding: 15px; 
-    text-align: center; font-weight: 600; color: #444; margin-bottom: 20px; 
-    border-radius: 6px; font-size: .9rem;
-  }
-  
-  .room-details-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
-  }
-  .room-detail-item {
-    background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 4px;
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: #111;
-  }
-  .copy-btn {
-    background: var(--accent); color: #000; border: none; padding: 4px 8px;
-    border-radius: 4px; font-size: .75rem; font-weight: 700; cursor: pointer;
-    font-family: 'Hind Siliguri', sans-serif;
-  }
-  
+  .room-pass-box { background: rgba(0,0,0,0.06); border: 1px dashed #999; padding: 15px; text-align: center; font-weight: 600; color: #444; margin-bottom: 20px; border-radius: 6px; font-size: .9rem; }
+  .room-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .room-detail-item { background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: #111; }
+  .copy-btn { background: var(--accent); color: #000; border: none; padding: 4px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; cursor: pointer; font-family: 'Hind Siliguri', sans-serif; }
   .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .map-item { 
-    background: #fff; padding: 6px; border-radius: 4px; 
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative; 
-  }
-  .map-item span { 
-    position: absolute; top: 12px; left: 12px; background: #000; color: #fff; 
-    padding: 3px 10px; font-size: .75rem; font-weight: 800; border-radius: 3px; z-index: 2;
-  }
+  .map-item { background: #fff; padding: 6px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative; }
+  .map-item span { position: absolute; top: 12px; left: 12px; background: #000; color: #fff; padding: 3px 10px; font-size: .75rem; font-weight: 800; border-radius: 3px; z-index: 2; }
   .map-item img { width: 100%; height: auto; display: block; margin-bottom: 8px; border-radius: 2px; min-height: 80px; object-fit: cover;}
-  .map-item h4 { text-align: center; font-family: 'Oswald', sans-serif; font-size: 1rem; color: #111; letter-spacing: 1px;}
+  .map-item h4 { text-align: center; font-family: 'Oswald', sans-serif; font-size: 1rem; color: #111; letter-spacing: 1px; }
 
-  .paper-section {
-    background: var(--paper);
-    margin: 0 15px 20px;
-    border-radius: 8px;
-    padding: 24px;
-    color: var(--txt-dark);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    position: relative;
-  }
-  .paper-section::before, .paper-section::after {
-    content: ''; position: absolute; top: -10px; width: 70px; height: 25px;
-    background: rgba(210, 205, 195, 0.85); backdrop-filter: blur(2px);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.15); z-index: 10;
-  }
+  .paper-section { background: var(--paper); margin: 0 15px 20px; border-radius: 8px; padding: 24px; color: var(--txt-dark); box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
+  .paper-section::before, .paper-section::after { content: ''; position: absolute; top: -10px; width: 70px; height: 25px; background: rgba(210, 205, 195, 0.85); backdrop-filter: blur(2px); box-shadow: 0 2px 5px rgba(0,0,0,0.15); z-index: 10; }
   .paper-section::before { left: 15px; transform: rotate(-6deg); }
   .paper-section::after { right: 15px; transform: rotate(6deg); }
-
   .group-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-  .group-title {
-    background: var(--accent); padding: 8px 20px; transform: rotate(-2deg);
-    font-family: 'Oswald', sans-serif; font-size: 1.4rem; font-weight: 700;
-    box-shadow: 3px 3px 0px rgba(0,0,0,0.2); display: inline-block;
-    border-radius: 2px; color: #000;
-  }
-  .group-count { 
-    border: 2px solid #333; padding: 4px 12px; font-size: .85rem; 
-    font-weight: 700; border-radius: 4px; color: #222;
-  }
-
+  .group-title { background: var(--accent); padding: 8px 20px; transform: rotate(-2deg); font-family: 'Oswald', sans-serif; font-size: 1.4rem; font-weight: 700; box-shadow: 3px 3px 0px rgba(0,0,0,0.2); display: inline-block; border-radius: 2px; color: #000; }
+  .group-count { border: 2px solid #333; padding: 4px 12px; font-size: .85rem; font-weight: 700; border-radius: 4px; color: #222; }
   .logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px;}
-  .team-logo {
-    aspect-ratio: 1; border: 2px solid #ddd; background: #000;
-    position: relative; overflow: hidden; border-radius: 4px;
-  }
+  .team-logo { aspect-ratio: 1; border: 2px solid #ddd; background: #000; position: relative; overflow: hidden; border-radius: 4px; }
   .team-logo img { width: 100%; height: 100%; object-fit: cover; }
-  .team-logo span {
-    position: absolute; bottom: 0; left: 0; width: 100%; text-align: center;
-    background: rgba(0,0,0,0.85); color: #fff; font-family: 'Oswald', sans-serif;
-    font-size: .75rem; padding: 3px 0; letter-spacing: 1px;
-  }
+  .team-logo span { position: absolute; bottom: 0; left: 0; width: 100%; text-align: center; background: rgba(0,0,0,0.85); color: #fff; font-family: 'Oswald', sans-serif; font-size: .75rem; padding: 3px 0; letter-spacing: 1px; }
   .team-logo.my-team { border-color: var(--accent); box-shadow: 0 0 15px var(--glow); z-index: 3;}
-
-  .team-detail-block {
-    background: #fff; border: 2px solid #ccc; border-radius: 6px;
-    padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  }
+  .team-detail-block { background: #fff; border: 2px solid #ccc; border-radius: 6px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
   .team-detail-block.my-team { border-color: var(--accent); }
-  
   .td-header { display: flex; align-items: center; gap: 12px; border-bottom: 2px dashed #ccc; padding-bottom: 12px; margin-bottom: 12px; }
   .td-header img { width: 60px; height: 60px; object-fit: cover; border: 2px solid #000; border-radius: 4px; }
   .td-header-info h3 { margin: 0; font-family: 'Oswald', sans-serif; font-size: 1.3rem; color: #111; line-height: 1.1;}
   .td-header-info p { margin: 4px 0 0; font-size: .75rem; color: var(--red); font-weight: 800; text-transform: uppercase;}
-
   .player-row { display: flex; align-items: center; justify-content: space-between; background: #1c1c22; color: #fff; padding: 10px 12px; border-radius: 4px; margin-bottom: 8px; }
   .player-left { display: flex; align-items: center; gap: 10px; }
   .p-avatar { width: 40px; height: 40px; border-radius: 4px; background: #333; display: flex; align-items: center; justify-content: center; font-family: 'Oswald', sans-serif; font-weight: bold; color: var(--accent); font-size: 1.2rem;}
   .p-info h4 { margin: 0; font-size: 1rem; font-family: 'Oswald', sans-serif; letter-spacing: .5px; }
   .p-info p { margin: 2px 0 0; font-size: .7rem; color: #888; text-transform: capitalize;}
   .p-uid { text-align: right; font-family: 'Oswald', sans-serif; font-size: 1rem; }
-
   .empty-msg { text-align: center; padding: 40px; color: #888; font-size: 1.2rem; }
+
+  /* Result Table Styles */
+  .result-section { display: none; margin: 0 15px 30px; background: var(--paper); border-radius: 8px; padding: 20px 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .result-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 15px;}
+  .result-header h2 { font-family: 'Oswald'; font-size: 1.4rem; color: #111; margin:0;}
+  .latest-badge { background: var(--accent); color: #000; padding: 2px 8px; font-size: .7rem; font-weight: 800; border-radius: 2px;}
+  .res-table { width: 100%; border-collapse: collapse; }
+  .res-table th { font-size: .75rem; color: #666; text-transform: uppercase; text-align: center; padding-bottom: 8px;}
+  .res-table th:nth-child(2) { text-align: left; }
+  .res-row { border-bottom: 1px solid #ccc; }
+  .res-row td { padding: 8px 0; font-family: 'Oswald'; font-size: 1.1rem; text-align: center; }
+  .res-row td:nth-child(2) { text-align: left; display: flex; align-items: center; gap: 10px;}
   
+  .rank-box { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: #333; color: #fff; font-size: .9rem; font-weight: bold; border-radius: 2px;}
+  .rank-box.top3 { background: var(--accent); color: #000; box-shadow: 0 2px 5px rgba(0,0,0,0.2);}
+  
+  .team-name-badge { font-weight: 700; color: #111; text-transform: uppercase;}
+  .team-short-badge { font-size: .65rem; color: var(--red); font-weight: 800; margin-right: 5px; }
+  
+  .res-row.dq-row { background: rgba(230, 41, 52, 0.1); border: 1px solid rgba(230, 41, 52, 0.3); margin-bottom: 10px; display: table-row; }
+  .res-row.dq-row td { color: var(--red); }
+  .dq-tag { background: var(--red); color: #fff; padding: 1px 6px; font-size: .6rem; border-radius: 2px; margin-left: 5px;}
+  .dq-reason-box { background: rgba(230, 41, 52, 0.15); padding: 8px; border-radius: 4px; font-size: .8rem; color: var(--red); font-weight: 600; margin-top: 4px; line-height: 1.4;}
+  .dq-reason-box span { display: block; font-size: .75rem; color: #333; font-weight: 400; margin-top: 2px;}
+
   @media(max-width: 400px) {
     .logo-grid { grid-template-columns: repeat(3, 1fr); }
     .match-main-info h1 { font-size: 1.6rem; }
@@ -210,13 +125,11 @@
 </head>
 <body>
 <div class="container">
-
   <nav class="top-nav">
     <div class="logo">PRO<span>Free Fire</span></div>
     <button class="logout-btn" id="logoutBtn">LOGOUT</button>
   </nav>
 
-  <!-- Login Screen -->
   <div id="loginScreen">
     <div class="login-box">
       <h2>TEAM LOGIN</h2>
@@ -227,7 +140,6 @@
     </div>
   </div>
 
-  <!-- Disqualified Screen -->
   <div id="dqScreen">
     <div class="dq-box">
       <div class="dq-icon">🚫</div>
@@ -238,9 +150,7 @@
     </div>
   </div>
 
-  <!-- Tournament Content -->
   <div id="appContent" style="display:none;"></div>
-
 </div>
 
 <script type="module">
@@ -260,7 +170,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
 const PERMANENT_PASSWORD = "FFTOUR2024"; 
 
 function escapeHtml(s) {
@@ -270,8 +179,7 @@ function escapeHtml(s) {
 }
 
 window.copyText = function(text) {
-  navigator.clipboard.writeText(text).then(() => alert('Copied: ' + text))
-  .catch(err => alert('Failed to copy.'));
+  navigator.clipboard.writeText(text).then(() => alert('Copied: ' + text));
 }
 
 const savedEmail = localStorage.getItem('teamEmail');
@@ -288,39 +196,21 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
   const btn = document.getElementById('loginBtn');
 
   if (!email || !pass) return;
+  if (pass !== PERMANENT_PASSWORD) { errorMsg.textContent = 'Wrong Password!'; errorMsg.style.display = 'block'; return; }
 
-  if (pass !== PERMANENT_PASSWORD) {
-    errorMsg.textContent = 'Wrong Password!';
-    errorMsg.style.display = 'block';
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'VERIFYING...';
-  errorMsg.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'VERIFYING...'; errorMsg.style.display = 'none';
 
   try {
     const q = query(collection(db, 'teams'), where("team_mail", "==", email));
     const snap = await getDocs(q);
-
-    if (snap.empty) {
-      errorMsg.textContent = 'This email is not registered for any team.';
-      errorMsg.style.display = 'block';
-      btn.disabled = false;
-      btn.textContent = 'LOGIN';
-      return;
-    }
+    if (snap.empty) { errorMsg.textContent = 'This email is not registered.'; errorMsg.style.display = 'block'; btn.disabled = false; btn.textContent = 'LOGIN'; return; }
 
     localStorage.setItem('teamEmail', email);
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('logoutBtn').style.display = 'block';
     loadTournamentData(email);
-
   } catch (err) {
-    errorMsg.textContent = 'Server error. Try again.';
-    errorMsg.style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = 'LOGIN';
+    errorMsg.textContent = 'Server error. Try again.'; errorMsg.style.display = 'block'; btn.disabled = false; btn.textContent = 'LOGIN';
   }
 });
 
@@ -336,18 +226,12 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
 async function loadTournamentData(userEmail) {
   const content = document.getElementById('appContent');
   content.style.display = 'block';
-  content.innerHTML = '<div class="empty-msg">Loading tournament data...</div>';
+  content.innerHTML = '<div class="empty-msg">Loading data...</div>';
 
   try {
-    // 1. First check if team is disqualified directly from the teams collection
     const teamQ = query(collection(db, 'teams'), where("team_mail", "==", userEmail));
     const teamSnap = await getDocs(teamQ);
-    
-    if (teamSnap.empty) {
-      content.innerHTML = `<div class="empty-msg">Team not found.</div>`;
-      return;
-    }
-    
+    if (teamSnap.empty) { content.innerHTML = `<div class="empty-msg">Team not found.</div>`; return; }
     const teamData = teamSnap.docs[0].data();
     
     if (teamData.isDisqualified) {
@@ -357,14 +241,10 @@ async function loadTournamentData(userEmail) {
       return;
     }
 
-    // 2. If not disqualified, find their group
     document.getElementById('dqScreen').style.display = 'none';
     const groupsSnap = await getDocs(collection(db, 'groups'));
     const allGroups = groupsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-    const myGroup = allGroups.find(g => 
-      g.teams && g.teams.some(t => t.mail === userEmail)
-    );
+    const myGroup = allGroups.find(g => g.teams && g.teams.some(t => t.mail === userEmail));
 
     if (!myGroup) {
       content.innerHTML = `<div class="empty-msg">Your team (${escapeHtml(userEmail)}) has not been added to any group yet. Please wait for admin.</div>`;
@@ -374,10 +254,7 @@ async function loadTournamentData(userEmail) {
     const g = myGroup;
     const teamCount = g.teams.length;
     
-    let timeDisplay = 'TBA';
-    let dateDisplay = 'Date TBA';
-    let countdownText = 'Waiting for time';
-
+    let timeDisplay = 'TBA', dateDisplay = 'Date TBA', countdownText = 'Waiting for time';
     if (g.matchTime) {
       const dt = new Date(g.matchTime);
       timeDisplay = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
@@ -402,94 +279,148 @@ async function loadTournamentData(userEmail) {
     if (g.roomId && g.roomPass) {
       roomHtml = `
         <div class="room-details-grid">
-          <div class="room-detail-item">
-            <span>ID: ${escapeHtml(g.roomId)}</span>
-            <button class="copy-btn" onclick="copyText('${escapeHtml(g.roomId)}')">COPY</button>
-          </div>
-          <div class="room-detail-item">
-            <span>Pass: ${escapeHtml(g.roomPass)}</span>
-            <button class="copy-btn" onclick="copyText('${escapeHtml(g.roomPass)}')">COPY</button>
-          </div>
-        </div>
-      `;
+          <div class="room-detail-item"><span>ID: ${escapeHtml(g.roomId)}</span><button class="copy-btn" onclick="copyText('${escapeHtml(g.roomId)}')">COPY</button></div>
+          <div class="room-detail-item"><span>Pass: ${escapeHtml(g.roomPass)}</span><button class="copy-btn" onclick="copyText('${escapeHtml(g.roomPass)}')">COPY</button></div>
+        </div>`;
     } else {
       roomHtml = `🔒 ম্যাচ শুরু ১০ মিনিট আগে রুম আইডি ও পাসওয়ার্ড এখানে আসবে।`;
     }
 
-    const teamsLogosHtml = g.teams.map(t => {
-      const isMyTeam = (t.mail === userEmail);
-      return `
-        <div class="team-logo ${isMyTeam ? 'my-team' : ''}">
-          <img src="${escapeHtml(t.logo || '')}" alt="${escapeHtml(t.name)}">
-          <span>${escapeHtml(t.short || t.name)}</span>
-        </div>
-      `;
-    }).join('');
+    const teamsLogosHtml = g.teams.map(t => `
+      <div class="team-logo ${t.mail === userEmail ? 'my-team' : ''}">
+        <img src="${escapeHtml(t.logo || '')}" alt="${escapeHtml(t.name)}">
+        <span>${escapeHtml(t.short || t.name)}</span>
+      </div>
+    `).join('');
 
-    // Fetch my team's full details from 'teams' collection
     let myTeamDetailsHtml = '';
     const myTeamInGroup = g.teams.find(t => t.mail === userEmail);
-    
     if (myTeamInGroup) {
-      const docRef = doc(db, 'teams', myTeamInGroup.id);
-      const docSnap = await getDoc(docRef);
-      
+      const docSnap = await getDoc(doc(db, 'teams', myTeamInGroup.id));
       if (docSnap.exists()) {
         const tData = docSnap.data();
         const players = tData.players || [];
-        
-        const playersHtml = players.map((p, idx) => {
-          const roleTitle = p.role ? p.role.charAt(0) + p.role.slice(1).toLowerCase() : '';
-          const leaderTag = idx === 0 ? ' · Leader' : '';
-          const initial = p.ign ? p.ign.charAt(0).toUpperCase() : '?';
-          return `
-            <div class="player-row">
-              <div class="player-left">
-                <div class="p-avatar">${initial}</div>
-                <div class="p-info">
-                  <h4>${escapeHtml(p.ign)}</h4>
-                  <p>${roleTitle}${leaderTag}</p>
-                </div>
-              </div>
-              <div class="p-uid">UID: ${escapeHtml(p.uid)}</div>
+        const playersHtml = players.map((p, idx) => `
+          <div class="player-row">
+            <div class="player-left">
+              <div class="p-avatar">${p.ign ? p.ign.charAt(0).toUpperCase() : '?'}</div>
+              <div class="p-info"><h4>${escapeHtml(p.ign)}</h4><p>${p.role ? p.role.toLowerCase() : ''}${idx===0?' · Leader':''}</p></div>
             </div>
-          `;
-        }).join('');
-
+            <div class="p-uid">UID: ${escapeHtml(p.uid)}</div>
+          </div>
+        `).join('');
         myTeamDetailsHtml = `
           <div class="team-detail-block my-team">
             <div class="td-header">
               <img src="${escapeHtml(tData.team_logo)}" alt="${escapeHtml(tData.team_name)}">
-              <div class="td-header-info">
-                <h3>${escapeHtml(tData.team_name)}</h3>
-                <p>[${escapeHtml(tData.team_short)}] APPROVED</p>
-              </div>
+              <div class="td-header-info"><h3>${escapeHtml(tData.team_name)}</h3><p>[${escapeHtml(tData.team_short)}] APPROVED</p></div>
             </div>
-            <div>
-              ${playersHtml}
-            </div>
-          </div>
-        `;
+            <div>${playersHtml}</div>
+          </div>`;
       }
     }
 
-    content.innerHTML = `
-      <div style="text-align:center; padding:10px; color:var(--accent); font-weight:bold; font-size:.9rem;">
-        👋 Welcome, ${escapeHtml(userEmail)}
-      </div>
+    // Result Table Logic
+    let resultHtml = '';
+    if (g.results && g.results.length > 0) {
+      // Create a map of team IDs to their DQ status from allTeams data
+      const dqTeamsMap = {};
+      // We need to fetch the DQ reason for teams in this group
+      // Since we have teamData from initial fetch, we can check teams in group
+      for (let t of g.teams) {
+        const tSnap = await getDoc(doc(db, 'teams', t.id));
+        if (tSnap.exists() && tSnap.data().isDisqualified) {
+          dqTeamsMap[t.id] = tSnap.data().dqReason;
+        }
+      }
 
-      <div class="round-header">
-        <div class="round-title">
-          <div class="round-label">${escapeHtml(g.groupName).toUpperCase()}</div>
+      // Sort results by points desc
+      const sortedResults = [...g.results].sort((a, b) => b.pts - a.pts);
+      
+      // Find DQ teams that might not have results (or have 0)
+      const dqTeamList = g.teams.filter(t => dqTeamsMap[t.id]);
+
+      const activeRes = sortedResults.filter(r => !dqTeamsMap[r.teamId]);
+
+      const tableRows = activeRes.map((r, idx) => {
+        const teamInfo = g.teams.find(t => t.id === r.teamId);
+        if(!teamInfo) return '';
+        const rank = idx + 1;
+        return `
+          <tr class="res-row">
+            <td><div class="rank-box ${rank <= 3 ? 'top3' : ''}">${rank}</div></td>
+            <td>
+              <div>
+                <div class="team-short-badge">${escapeHtml(teamInfo.short)}</div>
+                <div class="team-name-badge">${escapeHtml(teamInfo.name)}</div>
+              </div>
+            </td>
+            <td>${r.booyah}</td>
+            <td>${r.elims}</td>
+            <td>${r.pts}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const dqRows = dqTeamList.map(t => {
+        return `
+          <tr class="res-row dq-row">
+            <td><div class="rank-box" style="background:#e62934;">-</div></td>
+            <td>
+              <div>
+                <div class="team-short-badge">${escapeHtml(t.short)}</div>
+                <div class="team-name-badge">${escapeHtml(t.name)} <span class="dq-tag">DQ</span></div>
+              </div>
+            </td>
+            <td>0</td>
+            <td>0</td>
+            <td style="text-decoration:line-through;">0</td>
+          </tr>
+          <tr>
+            <td colspan="5" style="padding:0 0 10px 0;">
+              <div class="dq-reason-box">
+                Playing with ${escapeHtml(dqTeamsMap[t.id])}
+                <span>(Team Disqualified)</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      resultHtml = `
+        <div class="result-section" style="display:block;">
+          <div class="result-header">
+            <h2>ROUND 1 <span class="latest-badge">RESULT</span></h2>
+          </div>
+          <div style="margin-bottom:15px; font-family:'Oswald'; color:#333;">${g.groupName} · ${dateDisplay}</div>
+          <table class="res-table">
+            <thead>
+              <tr>
+                <th style="width:30px;"></th>
+                <th>TEAMS</th>
+                <th style="color:#b8860b;">BOOYAH</th>
+                <th>ELIMS</th>
+                <th>PTS</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows}
+              ${dqRows}
+            </tbody>
+          </table>
         </div>
+      `;
+    }
+
+    content.innerHTML = `
+      <div style="text-align:center; padding:10px; color:var(--accent); font-weight:bold; font-size:.9rem;">👋 Welcome, ${escapeHtml(userEmail)}</div>
+      <div class="round-header">
+        <div class="round-title"><div class="round-label">${escapeHtml(g.groupName).toUpperCase()}</div></div>
         <div class="round-info-box">
           <div class="group-tag">গ্রুপ<br>${escapeHtml(g.groupName).replace(/[^0-9]/g, '') || 'A'}</div>
           <div class="info-text">
             <h3>${dateDisplay}</h3>
-            <div class="badges">
-              <span>${g.maps ? g.maps.length : 0} টি ম্যাচ</span>
-              <span>${teamCount} টি দল</span>
-            </div>
+            <div class="badges"><span>${g.maps ? g.maps.length : 0} টি ম্যাচ</span><span>${teamCount} টি দল</span></div>
           </div>
         </div>
       </div>
@@ -499,43 +430,29 @@ async function loadTournamentData(userEmail) {
           <div class="date">📅 ${dateDisplay}</div>
           <div class="time-left">${countdownText}</div>
         </div>
-        
         <div class="match-card-body">
           <div class="match-type">ম্যাচ ১/১</div>
-
           <div class="match-main-info">
             <h1>${g.maps && g.maps.length > 0 ? g.maps[0].toUpperCase() : 'TBA'}</h1>
-            <div class="time-box">
-              <p>ম্যাচ শুরু সময়</p>
-              <h2>${timeDisplay}</h2>
-            </div>
+            <div class="time-box"><p>ম্যাচ শুরু সময়</p><h2>${timeDisplay}</h2></div>
           </div>
-
-          <div class="room-pass-box">
-            ${roomHtml}
-          </div>
-
-          <div class="map-grid">
-            ${mapsHtml}
-          </div>
+          <div class="room-pass-box">${roomHtml}</div>
+          <div class="map-grid">${mapsHtml}</div>
         </div>
       </div>
+
+      ${resultHtml}
 
       <div class="paper-section">
         <div class="group-header">
           <div class="group-title">${escapeHtml(g.groupName)}</div>
           <div class="group-count">${teamCount} টি দল</div>
         </div>
-
-        <div class="logo-grid">
-          ${teamsLogosHtml}
-        </div>
-
+        <div class="logo-grid">${teamsLogosHtml}</div>
         <div style="margin-top:30px; border-top:2px dashed #ccc; padding-top:20px;">
           <h3 style="font-family:'Oswald'; font-size:1.2rem; color:#111; margin-bottom:15px; text-align:center;">MY TEAM DETAILS</h3>
           ${myTeamDetailsHtml}
         </div>
-
       </div>
     `;
 
