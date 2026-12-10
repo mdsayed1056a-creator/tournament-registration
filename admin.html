@@ -7,25 +7,14 @@
 <title>Admin — Tournament Dashboard</title>
 <style>
   :root { 
-    --bg:#06080e; 
-    --card:#0d131f; 
-    --line:#1f2a3a; 
-    --txt:#e6edf3;
-    --muted:#7d8da3; 
-    --acc:#00d4ff; 
-    --acc-glow:rgba(0,212,255,0.2);
-    --err:#ff4d5e; 
-    --ok:#00e07a; 
+    --bg:#06080e; --card:#0d131f; --line:#1f2a3a; --txt:#e6edf3;
+    --muted:#7d8da3; --acc:#00d4ff; --acc-glow:rgba(0,212,255,0.2);
+    --err:#ff4d5e; --ok:#00e07a; 
   }
   * { box-sizing:border-box; }
-  body { 
-    margin:0; 
-    font-family:'Segoe UI',system-ui,sans-serif;
+  body { margin:0; font-family:'Segoe UI',system-ui,sans-serif;
     background:radial-gradient(circle at top, #111a2e 0%, #06080e 60%); 
-    color:var(--txt); 
-    padding:28px 18px 60px; 
-    min-height:100vh;
-  }
+    color:var(--txt); padding:28px 18px 60px; min-height:100vh; }
   .wrap { max-width:800px; margin:0 auto; }
 
   #loginScreen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh; }
@@ -34,14 +23,10 @@
   .login-box input { width:100%; padding:12px; margin-bottom:12px; background:#06080e; color:var(--txt); border:1px solid var(--line); border-radius:8px; transition:0.3s;}
   .login-box input:focus { outline:none; border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow);}
   .login-box button { width:100%; padding:14px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:8px; font-weight:800; cursor:pointer; font-size:1rem; letter-spacing:1px;}
-  #loginError { color:var(--err); font-size:.9rem; margin-top:10px; display:none; }
 
   #dashboardScreen { display:none; }
   .header-wrap { margin-bottom:24px; border-bottom:1px solid var(--line); padding-bottom:16px; display:flex; justify-content:space-between; align-items:flex-start; }
-  .header-title h1 { font-size:1.6rem; margin:0 0 16px 0; font-weight:800;
-       background:linear-gradient(90deg,#00d4ff,#00e07a);
-       -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-       letter-spacing:1px; }
+  .header-title h1 { font-size:1.6rem; margin:0 0 16px 0; font-weight:800; background:linear-gradient(90deg,#00d4ff,#00e07a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:1px; }
   
   .admin-tools { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
   @media(min-width:600px) { .admin-tools { grid-template-columns:repeat(3, 1fr); } }
@@ -53,7 +38,6 @@
   .stat-badge span { color:var(--acc); font-size:1.2rem; margin-left:6px; font-weight:800; }
   
   .logout-btn { padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:10px; cursor:pointer; font-weight:700; font-size:.85rem; transition:0.2s;}
-  .logout-btn:hover { background:rgba(255,77,94,.2); }
 
   .content-area { background:rgba(13, 19, 31, 0.6); border:1px solid var(--line); border-radius:16px; padding:24px; display:none; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
   .content-area.active { display:block; animation:fadeIn 0.4s ease; }
@@ -67,7 +51,6 @@
   .form-group input:focus, .form-group select:focus { outline:none; border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow); }
 
   .btn-primary { padding:16px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; width:100%; margin-top:10px; letter-spacing:1px; transition:0.3s;}
-  .btn-primary:hover:not(:disabled) { filter:brightness(1.1); box-shadow:0 0 15px var(--acc-glow);}
   .btn-primary:disabled { opacity:0.5; cursor:not-allowed;}
   
   .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); cursor:pointer; transition:0.2s;}
@@ -77,38 +60,33 @@
   .group-card p strong { color:var(--txt); }
   
   .group-view-details { display:none; background:#06080e; border:1px solid var(--acc); border-radius:12px; padding:20px; margin-top:20px; animation:fadeIn 0.3s; }
-  .group-view-details h3 { margin:0 0 16px; color:var(--acc); font-size:1.3rem; border-bottom:1px dashed var(--line); padding-bottom:10px;}
   .gv-team-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
-  @media(max-width:400px) { .gv-team-grid { grid-template-columns:repeat(3, 1fr); } }
-  .gv-team-item { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative;}
+  .gv-team-item { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; cursor:pointer; }
   .gv-team-item img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; border:1px solid #333;}
   .gv-team-item span { font-family:'Oswald', sans-serif; font-size:.8rem; font-weight:700; color:#fff; letter-spacing:1px; background:rgba(0,0,0,0.6); width:100%; text-align:center; padding:2px 0; border-radius:2px;}
-  .close-gv { background:none; border:1px solid var(--err); color:var(--err); padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:16px; font-weight:bold;}
 
-  .map-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .map-item { display:flex; align-items:center; gap:12px; background:var(--card); padding:14px; border:1px solid var(--line); border-radius:10px; cursor:pointer; font-weight:600; transition:0.2s;}
-  .map-item:hover { border-color:var(--acc);}
-  .map-item input { width:20px; height:20px; accent-color:var(--acc); }
-
-  /* Team Card in Teams list */
-  .team-card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:0.2s; }
-  .team-card:hover { border-color:var(--acc); background:rgba(0,212,255,0.05); }
+  .team-card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
   .team-info { display:flex; gap:12px; align-items:center; }
   .team-info img { width:45px; height:45px; border-radius:8px; object-fit:cover; }
   .team-info h4 { margin:0; font-size:1rem; }
   .team-info .tshort { color:var(--acc); font-size:.8rem; font-weight:700; }
-  .team-info .tmail { color:var(--muted); font-size:.75rem; }
   
-  .dq-badge { background:var(--err); color:#fff; padding:2px 8px; border-radius:4px; font-size:.7rem; font-weight:bold; margin-left:8px; display:none;}
+  .dq-badge { background:var(--err); color:#fff; padding:2px 8px; border-radius:4px; font-size:.7rem; font-weight:bold; margin-left:8px;}
   
-  /* Modal */
-  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center; }
-  .modal-content { background:var(--card); padding:24px; border-radius:12px; width:90%; max-width:400px; border:1px solid var(--line); position:relative; }
-  .modal-content h3 { margin-top:0; color:var(--txt); }
+  /* Modals */
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; padding:20px; }
+  .modal-content { background:var(--card); padding:24px; border-radius:12px; width:100%; max-width:400px; border:1px solid var(--line); position:relative; max-height:90vh; overflow-y:auto;}
   .modal-actions { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
   .btn-dq { padding:12px; background:rgba(255,77,94,0.1); color:var(--err); border:1px solid var(--err); border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-rm { padding:12px; background:#333; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-cancel { padding:12px; background:transparent; color:var(--muted); border:none; cursor:pointer;}
+  .close-modal-btn { position:absolute; top:15px; right:15px; background:none; border:none; color:var(--err); font-size:1.2rem; cursor:pointer;}
+
+  /* Result Table Inputs */
+  .result-input-row { display:flex; justify-content:space-between; align-items:center; background:#06080e; padding:10px; border:1px solid var(--line); border-radius:8px; margin-bottom:10px; gap:10px;}
+  .result-input-row img { width:30px; height:30px; border-radius:4px; object-fit:cover;}
+  .result-input-row span { font-weight:700; font-size:.85rem; flex:1; }
+  .result-input-row input { width:50px; padding:6px; text-align:center; background:#0a0e17; color:var(--txt); border:1px solid #333; border-radius:4px; font-size:.85rem;}
 
   div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
@@ -122,7 +100,6 @@
       <input type="email" id="loginEmail" placeholder="Admin Email">
       <input type="password" id="loginPass" placeholder="Password">
       <button id="loginBtn">LOGIN</button>
-      <p id="loginError"></p>
     </div>
   </div>
 
@@ -138,99 +115,90 @@
     </div>
 
     <div class="admin-tools">
-      <button class="tool-btn active-tool" id="tab-teams"><span style="font-size:1.5rem;">👥</span> TEAMS</button>
+      <button class="tool-btn" id="tab-teams"><span style="font-size:1.5rem;">👥</span> TEAMS</button>
       <button class="tool-btn" id="tab-group"><span style="font-size:1.5rem;">📁</span> CREATE GROUP</button>
       <button class="tool-btn" id="tab-gview"><span style="font-size:1.5rem;">📊</span> GROUP VIEW</button>
       <button class="tool-btn" id="tab-time"><span style="font-size:1.5rem;">⏰</span> TIME & ROOM</button>
       <button class="tool-btn" id="tab-map"><span style="font-size:1.5rem;">🗺️</span> MAP ADD</button>
+      <button class="tool-btn" id="tab-result"><span style="font-size:1.5rem;">🏆</span> RESULT ADD</button>
     </div>
 
-    <!-- Teams Area -->
-    <div id="area-teams" class="content-area active">
+    <div id="area-teams" class="content-area">
       <h2>Registered Teams</h2>
-      <p style="color:var(--muted); font-size:.85rem; margin-bottom:15px;">Click on a team to manage (Disqualify / Remove).</p>
       <div id="teamListContainer"></div>
     </div>
 
-    <!-- Create Groups Area -->
     <div id="area-group" class="content-area">
       <h2>Create New Group</h2>
-      <p style="color:var(--muted); font-size:.9rem; margin-bottom:20px;">System will automatically select the next available teams for this group.</p>
-      
       <div class="form-group">
         <label>Group Name</label>
         <input type="text" id="groupNameInput" placeholder="e.g. Group A" maxlength="20">
       </div>
-
       <button class="btn-primary" id="createGroupBtn">CREATE GROUP</button>
     </div>
 
-    <!-- Group View Area -->
-    <div id="area-gview" class="content-area">
+    <div id="area-gview" class="content-area active">
       <h2>All Groups</h2>
-      <p style="color:var(--muted); font-size:.9rem; margin-bottom:15px;">Click on a group to view its teams.</p>
       <div id="groupViewList"></div>
-      
       <div id="groupViewDetails" class="group-view-details">
         <h3 id="gvTitle">Group Details</h3>
         <div class="gv-team-grid" id="gvTeamGrid"></div>
-        <button class="close-gv" onclick="document.getElementById('groupViewDetails').style.display='none'">CLOSE DETAILS</button>
+        <button class="close-gv" onclick="document.getElementById('groupViewDetails').style.display='none'" style="margin-top:15px; padding:8px; background:transparent; color:#ff4d5e; border:1px solid #ff4d5e; border-radius:6px;">CLOSE</button>
       </div>
     </div>
 
-    <!-- Time & Room Set Area -->
     <div id="area-time" class="content-area">
       <h2>Set Match Time & Room Details</h2>
-      
       <div class="form-group">
         <label>Select Group</label>
-        <select id="timeGroupSelect">
-          <option value="">-- Select a group --</option>
-        </select>
+        <select id="timeGroupSelect"><option value="">-- Select a group --</option></select>
       </div>
-
       <div class="form-group">
         <label>Match Date & Time</label>
         <input type="datetime-local" id="timeInput">
       </div>
-
       <div class="form-group">
         <label>Room ID</label>
         <input type="text" id="roomIdInput" placeholder="e.g. 12345678">
       </div>
-
       <div class="form-group">
         <label>Room Password</label>
         <input type="text" id="roomPassInput" placeholder="e.g. ffmatch">
       </div>
-
       <button class="btn-primary" id="saveTimeBtn">SAVE DETAILS</button>
     </div>
 
-    <!-- Map Add Area -->
     <div id="area-map" class="content-area">
       <h2>Add Maps</h2>
-      
       <div class="form-group">
         <label>Select Group</label>
-        <select id="mapGroupSelect">
-          <option value="">-- Select a group --</option>
-        </select>
+        <select id="mapGroupSelect"><option value="">-- Select a group --</option></select>
       </div>
-
       <div class="form-group">
         <label>Select Maps to play</label>
-        <div class="map-grid" id="mapCheckboxes">
-          <label class="map-item"><input type="checkbox" value="Bermuda" class="map-cb"> Bermuda</label>
-          <label class="map-item"><input type="checkbox" value="Purgatory" class="map-cb"> Purgatory</label>
-          <label class="map-item"><input type="checkbox" value="Kalahari" class="map-cb"> Kalahari</label>
-          <label class="map-item"><input type="checkbox" value="Solara" class="map-cb"> Solara</label>
-          <label class="map-item"><input type="checkbox" value="Alpine" class="map-cb"> Alpine</label>
-          <label class="map-item"><input type="checkbox" value="NeXTerra" class="map-cb"> NeXTerra</label>
+        <div class="map-grid" id="mapCheckboxes" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <label style="background:#06080e; padding:10px; border:1px solid #333; border-radius:8px;"><input type="checkbox" value="Bermuda" class="map-cb"> Bermuda</label>
+          <label style="background:#06080e; padding:10px; border:1px solid #333; border-radius:8px;"><input type="checkbox" value="Purgatory" class="map-cb"> Purgatory</label>
+          <label style="background:#06080e; padding:10px; border:1px solid #333; border-radius:8px;"><input type="checkbox" value="Kalahari" class="map-cb"> Kalahari</label>
+          <label style="background:#06080e; padding:10px; border:1px solid #333; border-radius:8px;"><input type="checkbox" value="Solara" class="map-cb"> Solara</label>
         </div>
       </div>
-
       <button class="btn-primary" id="saveMapBtn">SAVE MAPS</button>
+    </div>
+
+    <!-- New Result Add Area -->
+    <div id="area-result" class="content-area">
+      <h2>Add / Update Match Results</h2>
+      <div class="form-group">
+        <label>Select Group</label>
+        <select id="resultGroupSelect" onchange="loadResultInputs()"><option value="">-- Select a group --</option></select>
+      </div>
+      
+      <div id="resultInputsContainer" style="display:none;">
+        <p style="font-size:.8rem; color:var(--muted); margin-bottom:10px;">Enter points for each team. DQ teams are automatically excluded.</p>
+        <div id="resultInputsList"></div>
+        <button class="btn-primary" id="saveResultBtn" style="margin-top:20px;">SAVE RESULTS</button>
+      </div>
     </div>
 
   </div>
@@ -240,8 +208,6 @@
 <div class="modal" id="teamModal">
   <div class="modal-content">
     <h3 id="modalTeamName">Team Name</h3>
-    <p style="color:var(--muted); font-size:.85rem; margin-bottom:15px;">Choose an action for this team:</p>
-    
     <div style="display:none;" id="dqOptions">
       <div class="form-group">
         <label>Reason for Disqualification</label>
@@ -251,12 +217,26 @@
         </select>
       </div>
     </div>
-
     <div class="modal-actions">
       <button class="btn-dq" id="confirmDqBtn">DISQUALIFY TEAM</button>
-      <button class="btn-rm" id="removeTeamBtn">REMOVE ENTIRELY (Delete)</button>
+      <button class="btn-rm" id="removeTeamBtn">REMOVE ENTIRELY</button>
       <button class="btn-cancel" id="closeModalBtn">CANCEL</button>
     </div>
+  </div>
+</div>
+
+<!-- Team Info Modal -->
+<div class="modal" id="teamInfoModal">
+  <div class="modal-content">
+    <button class="close-modal-btn" onclick="document.getElementById('teamInfoModal').style.display='none'">✕</button>
+    <div class="modal-team-header">
+      <img id="tiLogo" src="">
+      <div>
+        <h3 id="tiName"></h3>
+        <p id="tiShort"></p>
+      </div>
+    </div>
+    <div id="tiPlayersList"></div>
   </div>
 </div>
 
@@ -308,25 +288,17 @@ onAuthStateChanged(auth, (user) => {
 document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('loginEmail').value;
   const pass = document.getElementById('loginPass').value;
-  const errorMsg = document.getElementById('loginError');
-  
   if (!email || !pass) return;
-  document.getElementById('loginBtn').disabled = true;
-  document.getElementById('loginBtn').textContent = 'LOGING IN...';
-
   try {
     await signInWithEmailAndPassword(auth, email, pass);
   } catch (err) {
-    errorMsg.textContent = 'Login failed: ' + err.message;
-    errorMsg.style.display = 'block';
-    document.getElementById('loginBtn').disabled = false;
-    document.getElementById('loginBtn').textContent = 'LOGIN';
+    alert('Login failed: ' + err.message);
   }
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-const tabs = ['teams', 'group', 'gview', 'time', 'map'];
+const tabs = ['teams', 'group', 'gview', 'time', 'map', 'result'];
 tabs.forEach(tab => {
   document.getElementById(`tab-${tab}`).addEventListener('click', () => {
     tabs.forEach(t => {
@@ -346,34 +318,24 @@ async function loadInitialData() {
     
     renderTeamsForAdmin();
     await loadExistingGroups();
-  } catch (err) {
-    console.error(err);
-    alert("Failed to load data: " + err.message);
-  }
+  } catch (err) { alert("Failed to load data: " + err.message); }
 }
 
 function renderTeamsForAdmin() {
   const container = document.getElementById('teamListContainer');
-  if (!allTeams.length) {
-    container.innerHTML = '<p style="color:var(--muted);">No teams registered yet.</p>';
-    return;
-  }
+  if (!allTeams.length) { container.innerHTML = '<p style="color:var(--muted);">No teams yet.</p>'; return; }
 
-  container.innerHTML = allTeams.map(t => {
-    const isDq = t.isDisqualified ? true : false;
-    return `
-      <div class="team-card" onclick="openTeamModal('${t.id}')">
-        <div class="team-info">
-          <img src="${escapeHtml(t.team_logo)}">
-          <div>
-            <h4>${escapeHtml(t.team_name)} ${isDq ? '<span class="dq-badge">DISQUALIFIED</span>' : ''}</h4>
-            <div class="tshort">${escapeHtml(t.team_short)}</div>
-            <div class="tmail">${escapeHtml(t.team_mail)}</div>
-          </div>
+  container.innerHTML = allTeams.map(t => `
+    <div class="team-card" onclick="openTeamModal('${t.id}')">
+      <div class="team-info">
+        <img src="${escapeHtml(t.team_logo)}">
+        <div>
+          <h4>${escapeHtml(t.team_name)} ${t.isDisqualified ? '<span class="dq-badge">DISQUALIFIED</span>' : ''}</h4>
+          <div class="tshort">${escapeHtml(t.team_short)}</div>
         </div>
       </div>
-    `;
-  }).join('');
+    </div>
+  `).join('');
 }
 
 window.openTeamModal = function(teamId) {
@@ -386,7 +348,7 @@ window.openTeamModal = function(teamId) {
   
   const dqBtn = document.getElementById('confirmDqBtn');
   if(team.isDisqualified) {
-    dqBtn.textContent = 'CANCEL DISQUALIFICATION (Restore)';
+    dqBtn.textContent = 'CANCEL DISQUALIFICATION';
     dqBtn.style.color = '#00e07a';
     dqBtn.style.borderColor = '#00e07a';
   } else {
@@ -394,176 +356,131 @@ window.openTeamModal = function(teamId) {
     dqBtn.style.color = 'var(--err)';
     dqBtn.style.borderColor = 'var(--err)';
   }
-  
   document.getElementById('teamModal').style.display = 'flex';
 }
 
-document.getElementById('closeModalBtn').addEventListener('click', () => {
-  document.getElementById('teamModal').style.display = 'none';
-});
+document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('teamModal').style.display = 'none');
 
 document.getElementById('confirmDqBtn').addEventListener('click', async () => {
   if(!currentSelectedTeam) return;
-  const btn = document.getElementById('confirmDqBtn');
-  btn.disabled = true;
-  
   try {
     if(currentSelectedTeam.isDisqualified) {
-      // Restore
-      await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { 
-        isDisqualified: false, 
-        dqReason: null 
-      });
-      alert('Team restored successfully!');
+      await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isDisqualified: false, dqReason: null });
     } else {
-      // Disqualify
-      const reason = document.getElementById('dqReasonSelect').value;
-      await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { 
-        isDisqualified: true, 
-        dqReason: reason 
-      });
-      alert('Team disqualified!');
+      await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isDisqualified: true, dqReason: document.getElementById('dqReasonSelect').value });
     }
     document.getElementById('teamModal').style.display = 'none';
     await loadInitialData();
-  } catch (e) {
-    alert('Error: ' + e.message);
-    btn.disabled = false;
-  }
+  } catch (e) { alert('Error: ' + e.message); }
 });
 
 document.getElementById('removeTeamBtn').addEventListener('click', async () => {
-  if(!currentSelectedTeam) return;
-  if(!confirm('Are you sure you want to completely REMOVE this team from the system?')) return;
-  
+  if(!currentSelectedTeam || !confirm('REMOVE entirely?')) return;
   try {
     await deleteDoc(doc(db, 'teams', currentSelectedTeam.id));
-    alert('Team removed entirely.');
     document.getElementById('teamModal').style.display = 'none';
     await loadInitialData();
-  } catch (e) {
-    alert('Error: ' + e.message);
-  }
+  } catch (e) { alert('Error: ' + e.message); }
 });
 
 document.getElementById('createGroupBtn').addEventListener('click', async () => {
   const groupName = document.getElementById('groupNameInput').value.trim();
   if (!groupName) return alert('Please enter a group name.');
 
-  // Find teams that are NOT yet assigned to any group AND are not disqualified
   const assignedTeamIds = new Set();
-  allGroups.forEach(g => {
-    if(g.teams) g.teams.forEach(t => assignedTeamIds.add(t.id));
-  });
-
+  allGroups.forEach(g => { if(g.teams) g.teams.forEach(t => assignedTeamIds.add(t.id)); });
   const availableTeams = allTeams.filter(t => !assignedTeamIds.has(t.id) && !t.isDisqualified);
 
-  if (availableTeams.length === 0) {
-    return alert('All available teams are already assigned to groups!');
-  }
+  if (availableTeams.length === 0) return alert('All teams are already assigned or DQed!');
 
-  const teamsToAdd = availableTeams.slice(0, 12).map(t => ({
-    id: t.id,
-    name: t.team_name,
-    short: t.team_short,
-    mail: t.team_mail,
-    logo: t.team_logo
-  }));
-
-  const btn = document.getElementById('createGroupBtn');
-  btn.disabled = true;
-  btn.textContent = 'CREATING...';
+  const teamsToAdd = availableTeams.slice(0, 12).map(t => ({ id: t.id, name: t.team_name, short: t.team_short, mail: t.team_mail, logo: t.team_logo }));
 
   try {
-    await addDoc(collection(db, 'groups'), {
-      groupName: groupName,
-      teams: teamsToAdd,
-      matchTime: null,
-      roomId: null,
-      roomPass: null,
-      maps: [],
-      createdAt: serverTimestamp()
-    });
-    
-    alert(`Group created successfully with ${teamsToAdd.length} teams!`);
+    await addDoc(collection(db, 'groups'), { groupName, teams: teamsToAdd, matchTime: null, roomId: null, roomPass: null, maps: [], results: [], createdAt: serverTimestamp() });
     document.getElementById('groupNameInput').value = '';
     await loadInitialData(); 
-  } catch (err) {
-    console.error(err);
-    alert('Error creating group: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'CREATE GROUP';
-  }
+  } catch (err) { alert('Error: ' + err.message); }
 });
 
 async function loadExistingGroups() {
   const listDiv = document.getElementById('groupViewList');
-  listDiv.innerHTML = '<p style="color:var(--muted);">Loading groups...</p>';
+  const snap = await getDocs(query(collection(db, 'groups'), orderBy('createdAt', 'desc')));
+  allGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-  try {
-    const snap = await getDocs(query(collection(db, 'groups'), orderBy('createdAt', 'desc')));
-    allGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-    if (!allGroups.length) {
-      listDiv.innerHTML = '<p style="color:var(--muted);">No groups created yet.</p>';
-      populateGroupDropdowns([]);
-      return;
-    }
-
-    listDiv.innerHTML = allGroups.map(g => `
-      <div class="group-card" onclick="viewGroupDetails('${g.id}')">
-        <h3>${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
-        <p><strong>Total Teams:</strong> ${g.teams.length} / 12</p>
-        <p><strong>Time:</strong> ${g.matchTime ? new Date(g.matchTime).toLocaleString() : 'Not set'}</p>
-        <p><strong>Maps:</strong> ${g.maps && g.maps.length ? g.maps.join(', ') : 'Not set'}</p>
-      </div>
-    `).join('');
-
-    populateGroupDropdowns(allGroups);
-
-  } catch (err) {
-    console.error(err);
-    listDiv.innerHTML = '<p style="color:var(--err);">Error loading groups.</p>';
+  if (!allGroups.length) {
+    listDiv.innerHTML = '<p style="color:var(--muted);">No groups created yet.</p>';
+    populateGroupDropdowns([]); return;
   }
+
+  listDiv.innerHTML = allGroups.map(g => `
+    <div class="group-card" onclick="viewGroupDetails('${g.id}')">
+      <h3>${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
+      <p><strong>Total Teams:</strong> ${g.teams.length} / 12</p>
+    </div>
+  `).join('');
+
+  populateGroupDropdowns(allGroups);
 }
 
 window.viewGroupDetails = function(groupId) {
   const g = allGroups.find(x => x.id === groupId);
   if (!g) return;
-
   document.getElementById('gvTitle').textContent = g.groupName + " Teams";
-  
   const grid = document.getElementById('gvTeamGrid');
   grid.innerHTML = g.teams.map(t => `
-    <div class="gv-team-item">
+    <div class="gv-team-item" onclick="showTeamInfo('${t.id}')">
       <img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}">
       <span>${escapeHtml(t.short)}</span>
     </div>
   `).join('');
-
   document.getElementById('groupViewDetails').style.display = 'block';
-  document.getElementById('groupViewDetails').scrollIntoView({ behavior: 'smooth' });
+}
+
+window.showTeamInfo = async function(teamId) {
+  const modal = document.getElementById('teamInfoModal');
+  const playersDiv = document.getElementById('tiPlayersList');
+  document.getElementById('tiLogo').src = '';
+  document.getElementById('tiName').textContent = 'Loading...';
+  playersDiv.innerHTML = 'Fetching...';
+  modal.style.display = 'flex';
+
+  const docSnap = await getDoc(doc(db, 'teams', teamId));
+  if (docSnap.exists()) {
+    const t = docSnap.data();
+    document.getElementById('tiLogo').src = t.team_logo;
+    document.getElementById('tiName').textContent = t.team_name;
+    document.getElementById('tiShort').textContent = `[${t.team_short}] ${t.team_mail}`;
+    
+    playersDiv.innerHTML = (t.players || []).map((p, idx) => `
+      <div class="player-item">
+        <div class="player-item-left">
+          <div class="p-avatar">${p.ign ? p.ign.charAt(0).toUpperCase() : '?'}</div>
+          <div>
+            <div class="p-name">${escapeHtml(p.ign)}</div>
+            <div class="p-role">${p.role ? p.role.toLowerCase() : ''}${idx===0?' (Leader)':''}</div>
+          </div>
+        </div>
+        <div class="p-uid">UID: ${escapeHtml(p.uid)}</div>
+      </div>
+    `).join('');
+  }
 }
 
 function populateGroupDropdowns(groups) {
   const timeSelect = document.getElementById('timeGroupSelect');
   const mapSelect = document.getElementById('mapGroupSelect');
-  
+  const resultSelect = document.getElementById('resultGroupSelect');
   const options = groups.map(g => `<option value="${g.id}">${escapeHtml(g.groupName)}</option>`).join('');
   
   timeSelect.innerHTML = '<option value="">-- Select a group --</option>' + options;
   mapSelect.innerHTML = '<option value="">-- Select a group --</option>' + options;
+  resultSelect.innerHTML = '<option value="">-- Select a group --</option>' + options;
 }
 
+// Time Save
 document.getElementById('timeGroupSelect').addEventListener('change', (e) => {
   const groupId = e.target.value;
-  if (!groupId) {
-    document.getElementById('timeInput').value = '';
-    document.getElementById('roomIdInput').value = '';
-    document.getElementById('roomPassInput').value = '';
-    return;
-  }
+  if (!groupId) { document.getElementById('timeInput').value = ''; document.getElementById('roomIdInput').value = ''; document.getElementById('roomPassInput').value = ''; return; }
   const group = allGroups.find(g => g.id === groupId);
   if (group) {
     document.getElementById('timeInput').value = group.matchTime || '';
@@ -574,67 +491,82 @@ document.getElementById('timeGroupSelect').addEventListener('change', (e) => {
 
 document.getElementById('saveTimeBtn').addEventListener('click', async () => {
   const groupId = document.getElementById('timeGroupSelect').value;
-  const timeVal = document.getElementById('timeInput').value;
-  const roomId = document.getElementById('roomIdInput').value.trim();
-  const roomPass = document.getElementById('roomPassInput').value.trim();
-  
-  if (!groupId) return alert('Select a group first.');
-  if (!timeVal) return alert('Select a date and time.');
-
-  const btn = document.getElementById('saveTimeBtn');
-  btn.disabled = true;
-  btn.textContent = 'SAVING...';
-
+  if (!groupId) return alert('Select group');
   try {
-    await updateDoc(doc(db, 'groups', groupId), { 
-      matchTime: timeVal,
-      roomId: roomId,
-      roomPass: roomPass
-    });
-    alert('Details saved successfully!');
-    await loadExistingGroups(); 
-  } catch (err) {
-    alert('Error: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'SAVE DETAILS';
-  }
+    await updateDoc(doc(db, 'groups', groupId), { matchTime: document.getElementById('timeInput').value, roomId: document.getElementById('roomIdInput').value.trim(), roomPass: document.getElementById('roomPassInput').value.trim() });
+    alert('Saved!'); await loadExistingGroups(); 
+  } catch (e) { alert(e.message); }
 });
 
+// Map Save
 document.getElementById('mapGroupSelect').addEventListener('change', (e) => {
   const groupId = e.target.value;
-  const checkboxes = document.querySelectorAll('.map-cb');
-  checkboxes.forEach(cb => cb.checked = false);
-  
+  document.querySelectorAll('.map-cb').forEach(cb => cb.checked = false);
   if (!groupId) return;
   const group = allGroups.find(g => g.id === groupId);
-  if (group && group.maps) {
-    checkboxes.forEach(cb => {
-      if (group.maps.includes(cb.value)) cb.checked = true;
-    });
-  }
+  if (group && group.maps) group.maps.forEach(m => { const cb = document.querySelector(`.map-cb[value="${m}"]`); if(cb) cb.checked = true; });
 });
 
 document.getElementById('saveMapBtn').addEventListener('click', async () => {
   const groupId = document.getElementById('mapGroupSelect').value;
+  if (!groupId) return alert('Select group');
   const selectedMaps = Array.from(document.querySelectorAll('.map-cb:checked')).map(cb => cb.value);
-  
-  if (!groupId) return alert('Select a group first.');
-  if (selectedMaps.length === 0) return alert('Select at least one map.');
-
-  const btn = document.getElementById('saveMapBtn');
-  btn.disabled = true;
-  btn.textContent = 'SAVING...';
-
   try {
     await updateDoc(doc(db, 'groups', groupId), { maps: selectedMaps });
-    alert('Maps saved successfully!');
-    await loadExistingGroups(); 
-  } catch (err) {
-    alert('Error: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'SAVE MAPS';
+    alert('Saved!'); await loadExistingGroups(); 
+  } catch (e) { alert(e.message); }
+});
+
+// Result Logic
+window.loadResultInputs = function() {
+  const groupId = document.getElementById('resultGroupSelect').value;
+  const container = document.getElementById('resultInputsContainer');
+  const list = document.getElementById('resultInputsList');
+  
+  if (!groupId) { container.style.display = 'none'; return; }
+  container.style.display = 'block';
+  
+  const group = allGroups.find(g => g.id === groupId);
+  if (!group) return;
+
+  // We will show inputs for all teams in the group
+  list.innerHTML = group.teams.map(t => {
+    // Check if we already have saved result for this team
+    const saved = (group.results || []).find(r => r.teamId === t.id) || { booyah: 0, elims: 0, pts: 0 };
+    return `
+      <div class="result-input-row" id="res-row-${t.id}">
+        <img src="${escapeHtml(t.logo)}">
+        <span>${escapeHtml(t.short)}</span>
+        <input type="number" placeholder="B" value="${saved.booyah}" id="res-b-${t.id}" title="Booyah">
+        <input type="number" placeholder="E" value="${saved.elims}" id="res-e-${t.id}" title="Elims">
+        <input type="number" placeholder="P" value="${saved.pts}" id="res-p-${t.id}" title="Points">
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('saveResultBtn').addEventListener('click', async () => {
+  const groupId = document.getElementById('resultGroupSelect').value;
+  if (!groupId) return alert('Select group');
+  
+  const group = allGroups.find(g => g.id === groupId);
+  if (!group) return;
+
+  const newResults = group.teams.map(t => {
+    return {
+      teamId: t.id,
+      booyah: parseInt(document.getElementById(`res-b-${t.id}`).value) || 0,
+      elims: parseInt(document.getElementById(`res-e-${t.id}`).value) || 0,
+      pts: parseInt(document.getElementById(`res-p-${t.id}`).value) || 0
+    };
+  });
+
+  try {
+    await updateDoc(doc(db, 'groups', groupId), { results: newResults });
+    alert('Results Saved!');
+    await loadExistingGroups();
+  } catch (e) {
+    alert('Error: ' + e.message);
   }
 });
 
