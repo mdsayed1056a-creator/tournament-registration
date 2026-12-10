@@ -7,9 +7,15 @@
 <title>Admin — Tournament Dashboard</title>
 <style>
   :root { 
-    --bg:#06080e; --card:#0d131f; --line:#1f2a3a; --txt:#e6edf3;
-    --muted:#7d8da3; --acc:#00d4ff; --acc-glow:rgba(0,212,255,0.2);
-    --err:#ff4d5e; --ok:#00e07a; 
+    --bg:#06080e; 
+    --card:#0d131f; 
+    --line:#1f2a3a; 
+    --txt:#e6edf3;
+    --muted:#7d8da3; 
+    --acc:#00d4ff; 
+    --acc-glow:rgba(0,212,255,0.2);
+    --err:#ff4d5e; 
+    --ok:#00e07a; 
   }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Segoe UI',system-ui,sans-serif;
@@ -52,9 +58,9 @@
   .btn-primary { padding:16px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; width:100%; margin-top:10px; letter-spacing:1px; transition:0.3s;}
   .btn-primary:disabled { opacity:0.5; cursor:not-allowed;}
   
-  .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); cursor:pointer; transition:0.2s;}
+  .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); cursor:pointer; transition:0.2s; position:relative;}
   .group-card:hover { border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow);}
-  .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800;}
+  .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800; padding-right:60px;}
   .group-card p { margin:0 0 6px; font-size:.9rem; color:var(--muted); line-height:1.4;}
   .group-card p strong { color:var(--txt); }
   
@@ -115,10 +121,10 @@
     <div class="admin-tools">
       <button class="tool-btn" id="tab-teams"><span style="font-size:1.5rem;">👥</span> TEAMS</button>
       <button class="tool-btn" id="tab-group"><span style="font-size:1.5rem;">📁</span> CREATE GROUP</button>
-      <button class="tool-btn" id="tab-gview"><span style="font-size:1.5rem;">📊</span> GROUP VIEW</button>
+      <button class="tool-btn active-tool" id="tab-gview"><span style="font-size:1.5rem;">📊</span> GROUP VIEW</button>
       <button class="tool-btn" id="tab-time"><span style="font-size:1.5rem;">⏰</span> TIME & ROOM</button>
       <button class="tool-btn" id="tab-map"><span style="font-size:1.5rem;">🗺️</span> MAP ADD</button>
-      <button class="tool-btn active-tool" id="tab-result"><span style="font-size:1.5rem;">🏆</span> RESULT ADD</button>
+      <button class="tool-btn" id="tab-result"><span style="font-size:1.5rem;">🏆</span> RESULT ADD</button>
     </div>
 
     <div id="area-teams" class="content-area">
@@ -135,13 +141,13 @@
       <button class="btn-primary" id="createGroupBtn">CREATE GROUP</button>
     </div>
 
-    <div id="area-gview" class="content-area">
+    <div id="area-gview" class="content-area active">
       <h2>All Groups</h2>
       <div id="groupViewList"></div>
       <div id="groupViewDetails" class="group-view-details">
         <h3 id="gvTitle">Group Details</h3>
         <div class="gv-team-grid" id="gvTeamGrid"></div>
-        <button class="close-gv" onclick="document.getElementById('groupViewDetails').style.display='none'" style="margin-top:15px; padding:8px; background:transparent; color:#ff4d5e; border:1px solid #ff4d5e; border-radius:6px;">CLOSE</button>
+        <button class="close-gv" onclick="document.getElementById('groupViewDetails').style.display='none'" style="margin-top:15px; padding:8px; background:transparent; color:#ff4d5e; border:1px solid #ff4d5e; border-radius:6px; font-weight:bold; cursor:pointer;">CLOSE</button>
       </div>
     </div>
 
@@ -184,14 +190,12 @@
       <button class="btn-primary" id="saveMapBtn">SAVE MAPS</button>
     </div>
 
-    <!-- Result Add Area -->
-    <div id="area-result" class="content-area active">
+    <div id="area-result" class="content-area">
       <h2>Add Match Results</h2>
       <div class="form-group">
         <label>Select Group</label>
         <select id="resultGroupSelect" onchange="loadResultInputs()"><option value="">-- Select a group --</option></select>
       </div>
-      
       <div id="resultInputsContainer" style="display:none;">
         <p style="font-size:.8rem; color:var(--muted); margin-bottom:10px;">Enter: PLC (Placement), ELIMS, PTS (Points)</p>
         <div id="resultInputsList"></div>
@@ -405,11 +409,32 @@ async function loadExistingGroups() {
   }
 
   listDiv.innerHTML = allGroups.map(g => `
-    <div class="group-card" onclick="viewGroupDetails('${g.id}')">
-      <h3>${escapeHtml(g.groupName)}</h3>
-      <p><strong>Total Teams:</strong> ${g.teams.length} / 12</p>
+    <div class="group-card" style="position:relative;">
+      <div onclick="viewGroupDetails('${g.id}')">
+        <h3>${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
+        <p><strong>Total Teams:</strong> ${g.teams.length} / 12</p>
+      </div>
+      <button class="del-group-btn" data-id="${g.id}" style="position:absolute; top:20px; right:20px; padding:6px 10px; background:rgba(255,77,94,0.1); color:#ff4d5e; border:1px solid #ff4d5e; border-radius:6px; cursor:pointer; font-weight:bold; font-size:.75rem;">DELETE</button>
     </div>
   `).join('');
+
+  // Attach Delete Event
+  listDiv.querySelectorAll('.del-group-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation(); // Prevent card click
+      if (!confirm('Are you sure you want to completely remove this group?')) return;
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        await deleteDoc(doc(db, 'groups', btn.dataset.id));
+        await loadInitialData(); // Reload groups and update team availability
+      } catch (err) {
+        alert('Failed to delete group: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'DELETE';
+      }
+    });
+  });
 
   populateGroupDropdowns(allGroups);
 }
