@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!-- language: HTML, file: admin.html, target: modern browsers + Firebase v10 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Secure Dashboard</title>
+<style>
+  :root { --bg:#0a0e17; --card:#121826; --line:#1f2a3a; --txt:#e6edf3;
+          --muted:#7d8da3; --acc:#00d4ff; --err:#ff4d5e; --ok:#00e07a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI',system-ui,sans-serif;
+         background:#0a0e17; color:var(--txt); padding:28px 18px 60px; }
+  .wrap { max-width:800px; margin:0 auto; }
+
+  /* Login Screen */
+  #loginScreen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh; }
+  .login-box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:32px; width:100%; max-width:400px; text-align:center; }
+  .login-box h2 { margin:0 0 20px; color:var(--acc); }
+  .login-box input { width:100%; padding:12px; margin-bottom:12px; background:#0a0e17; color:var(--txt); border:1px solid var(--line); border-radius:8px; }
+  .login-box input:focus { outline:none; border-color:var(--acc); }
+  .login-box button { width:100%; padding:12px; background:var(--acc); color:#05121a; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:1rem; }
+  .login-box button:hover { filter:brightness(1.1); }
+  #loginError { color:var(--err); font-size:.9rem; margin-top:10px; display:none; }
+
+  /* Dashboard (Hidden by default) */
+  #dashboardScreen { display:none; }
+  .header-wrap { margin-bottom:24px; border-bottom:1px solid var(--line); padding-bottom:16px; display:flex; justify-content:space-between; align-items:flex-start; }
+  .header-title h1 { font-size:1.5rem; margin:0 0 16px 0;
+       background:linear-gradient(90deg,#00d4ff,#00e07a);
+       -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+       letter-spacing:1px; }
+  .nav-actions { display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  
+  .stat-badge { background:var(--card); border:1px solid var(--line); padding:8px 16px;
+                border-radius:8px; font-size:.9rem; font-weight:600; color:var(--muted); }
+  .stat-badge span { color:var(--acc); font-size:1.1rem; margin-left:6px; font-weight:800; }
+  
+  .view-btn { padding:8px 20px; background:var(--acc); color:#05121a;
+              border:none; border-radius:8px; font-weight:700; cursor:pointer;
+              letter-spacing:0.5px; transition:0.2s; font-size:.85rem; }
+  .view-btn:hover { filter:brightness(1.1); }
+  .view-btn.active { background:#00e07a; color:#05121a; }
+  
+  .logout-btn { padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96;
+                border:1px solid var(--err); border-radius:8px; cursor:pointer; font-weight:600; font-size:.85rem; }
+  .logout-btn:hover { background:rgba(255,77,94,.2); }
+
+  /* Search Bar */
+  .search-wrap { margin-bottom:20px; display:none; animation:fadeIn 0.3s ease; }
+  .search-input { width:100%; padding:12px 18px; background:var(--card); color:var(--txt);
+                  border:1px solid var(--line); border-radius:10px; font-size:.95rem;
+                  transition:0.2s; outline:none; }
+  .search-input:focus { border-color:var(--acc); box-shadow:0 0 0 2px rgba(0,212,255,.15); }
+  .search-input::placeholder { color:var(--muted); }
+
+  /* Team List */
+  #teamContainer { display:none; margin-top:10px; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+  
+  .team-card { background:var(--card); border:1px solid var(--line); border-radius:12px;
+               padding:20px; display:flex; flex-direction:column; gap:16px; margin-bottom:16px; }
+  
+  .card-top { display:flex; gap:16px; align-items:center; border-bottom:1px solid var(--line); padding-bottom:16px; }
+  .logo { width:70px; height:70px; border-radius:10px; object-fit:cover; background:#0a0e17; border:1px solid var(--line); }
+  .card-meta h2 { margin:0 0 4px; font-size:1.2rem; }
+  .card-meta h4 { margin:0 0 4px; color:var(--acc); font-size:.85rem; letter-spacing:1px; }
+  .card-meta p { margin:0; color:var(--muted); font-size:.85rem; }
+
+  .players { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+  .player { background:#0a0e17; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:.85rem; }
+  .player .pn { color:var(--acc); font-weight:700; font-size:.75rem; letter-spacing:1px; margin-bottom:6px; }
+  .player .ign { font-weight:600; font-size:.95rem; }
+  .player .uid { color:var(--muted); font-size:.8rem; margin-top:2px; }
+  .role { display:inline-block; margin-top:8px; padding:2px 8px; border-radius:6px; 
+          background:rgba(0,212,255,.12); color:var(--acc); font-size:.75rem; font-weight:600; letter-spacing:.5px; }
+
+  .rm-btn { width:100%; padding:12px; background:rgba(255,77,94,.1); color:#ff8b96;
+            border:1px solid var(--err); border-radius:8px; cursor:pointer;
+            font-weight:700; font-size:.9rem; margin-top:8px; transition:0.2s; letter-spacing:0.5px; }
+  .rm-btn:hover:not(:disabled) { background:rgba(255,77,94,.2); }
+  .rm-btn:disabled { opacity:.5; cursor:wait; }
+
+  .empty { text-align:center; padding:40px 20px; color:var(--muted); font-size:1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2>ADMIN LOGIN</h2>
+      <input type="email" id="loginEmail" placeholder="Admin Email" required>
+      <input type="password" id="loginPass" placeholder="Password" required>
+      <button id="loginBtn">LOGIN</button>
+      <p id="loginError"></p>
+    </div>
+  </div>
+
+  <!-- Dashboard Screen -->
+  <div id="dashboardScreen">
+    <div class="header-wrap">
+      <div class="header-title">
+        <h1>ADMIN DASHBOARD</h1>
+        <div class="nav-actions">
+          <div class="stat-badge">Total: <span id="teamCount">0</span></div>
+          <button class="view-btn" id="viewBtn">TEAM VIEW</button>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+
+    <div id="teamContainer">
+      <div class="search-wrap" id="searchWrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by team name, short name or player...">
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getFirestore, collection, getDocs, query, orderBy,
+  doc, deleteDoc
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+// ==== তোমার নতুন ফায়ারবেস কনফিগ ====
+const firebaseConfig = {
+  apiKey: "AIzaSyAUQNgtoXkYvFbGdeJ2FSngSabDW1Fbnxw",
+  authDomain: "sayed-10d11.firebaseapp.com",
+  databaseURL: "https://sayed-10d11-default-rtdb.firebaseio.com",
+  projectId: "sayed-10d11",
+  storageBucket: "sayed-10d11.firebasestorage.app",
+  messagingSenderId: "502598539358",
+  appId: "1:502598539358:web:8d8f691f6fd99f7bea3ccf",
+  measurementId: "G-QRGK5F3J2L"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+const auth = getAuth(app);
+
+let allTeams = []; 
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboardScreen').style.display = 'block';
+    loadTeams();
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('dashboardScreen').style.display = 'none';
+  }
+});
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  const errorMsg = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+
+  if (!email || !pass) return;
+
+  btn.disabled = true;
+  btn.textContent = 'LOGING IN...';
+  errorMsg.style.display = 'none';
+
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (err) {
+    errorMsg.textContent = 'Login failed: ' + err.message;
+    errorMsg.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'LOGIN';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  signOut(auth);
+});
+
+async function loadTeams() {
+  const list = document.getElementById('list');
+  const count = document.getElementById('teamCount');
+  list.innerHTML = '<div class="empty">Loading teams...</div>';
+  document.getElementById('searchInput').value = ''; 
+
+  try {
+    const qTeams = query(collection(db, 'teams'), orderBy('created_at', 'desc'));
+    const snap = await getDocs(qTeams);
+    allTeams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    count.textContent = allTeams.length;
+    renderFilteredTeams(); 
+  } catch (err) {
+    console.error(err);
+    count.textContent = '0';
+    list.innerHTML = '<div class="empty" style="color:var(--err);">Error: ' + err.message + '</div>';
+  }
+}
+
+function renderFilteredTeams() {
+  const list = document.getElementById('list');
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  const filtered = allTeams.filter(t => {
+    if (!searchTerm) return true;
+    const matchTeam = t.team_name.toLowerCase().includes(searchTerm) || 
+                      t.team_short.toLowerCase().includes(searchTerm);
+    const matchPlayer = (t.players || []).some(p => 
+      p.ign.toLowerCase().includes(searchTerm) || 
+      p.name.toLowerCase().includes(searchTerm)
+    );
+    return matchTeam || matchPlayer;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">No teams found.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => `
+    <div class="team-card">
+      <div class="card-top">
+        <img class="logo" src="${escapeHtml(t.team_logo)}" alt="logo">
+        <div class="card-meta">
+          <h2>${escapeHtml(t.team_name)}</h2>
+          <h4>${escapeHtml(t.team_short)}</h4>
+          <p>${escapeHtml(t.team_mail)}</p>
+        </div>
+      </div>
+      <div class="players">
+        ${(t.players || []).map((p, i) => `
+          <div class="player">
+            <div class="pn">PLAYER ${i + 1}</div>
+            <div class="ign">${escapeHtml(p.ign)}</div>
+            <div class="uid">UID: ${escapeHtml(p.uid)} | Name: ${escapeHtml(p.name)}</div>
+            <span class="role">${escapeHtml(p.role)}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="rm-btn" data-id="${t.id}"
+              data-short="${escapeHtml(t.team_short)}">REMOVE TEAM</button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.rm-btn').forEach(btn => {
+    btn.addEventListener('click', () => removeTeam(btn));
+  });
+}
+
+async function removeTeam(btn) {
+  const id     = btn.dataset.id;
+  const short  = btn.dataset.short;
+  if (!confirm(`Remove team "${short}"? This cannot be undone.`)) return;
+
+  btn.disabled = true;
+  btn.textContent = 'REMOVING...';
+  try {
+    await deleteDoc(doc(db, 'teams', id));
+    await loadTeams(); 
+  } catch (err) {
+    console.error(err);
+    alert('Remove failed: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'REMOVE TEAM';
+  }
+}
+
+document.getElementById('searchInput').addEventListener('input', renderFilteredTeams);
+
+document.getElementById('viewBtn').addEventListener('click', (e) => {
+  const container = document.getElementById('teamContainer');
+  const searchWrap = document.getElementById('searchWrap');
+  const btn = e.currentTarget;
+  
+  if (container.style.display === 'block') {
+    container.style.display = 'none';
+    btn.classList.remove('active');
+    btn.textContent = 'TEAM VIEW';
+  } else {
+    container.style.display = 'block';
+    btn.classList.add('active');
+    btn.textContent = 'HIDE VIEW';
+    searchWrap.style.display = 'block'; 
+    loadTeams(); 
+  }
+});
+
+</script>
+</body>
+</html>

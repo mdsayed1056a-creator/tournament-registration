@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<!-- language: HTML, file: index.html, target: modern browsers + Firebase v10 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEAM Registration</title>
+<style>
+  :root { --bg:#0a0e17; --card:#121826; --line:#1f2a3a; --txt:#e6edf3;
+          --muted:#7d8da3; --acc:#00d4ff; --err:#ff4d5e; --ok:#00e07a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI',system-ui,sans-serif;
+         background:linear-gradient(180deg,#0a0e17,#060810); color:var(--txt);
+         min-height:100vh; padding:32px 16px 64px; }
+  .wrap { max-width:720px; margin:0 auto; }
+  .title { text-align:center; font-size:1.9rem; font-weight:800;
+           letter-spacing:2px; margin:0 0 6px;
+           background:linear-gradient(90deg,#00d4ff,#00e07a);
+           -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .subtitle { text-align:center; color:var(--muted); font-size:.9rem; margin:0 0 28px; }
+  .card { background:var(--card); border:1px solid var(--line);
+          border-radius:14px; padding:24px; box-shadow:0 8px 32px rgba(0,212,255,.05); }
+  h2 { font-size:.75rem; letter-spacing:2px; color:var(--acc);
+       text-transform:uppercase; margin:24px 0 12px;
+       padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h2:first-child { margin-top:0; }
+  .field { display:grid; gap:6px; margin-bottom:14px; }
+  .field label { font-size:.85rem; font-weight:600; letter-spacing:.3px; }
+  .field label .num { color:var(--acc); margin-right:6px; }
+  input, select { width:100%; padding:11px 13px; font:inherit;
+         background:#0a0e17; color:var(--txt);
+         border:1px solid var(--line); border-radius:8px; }
+  input:focus, select:focus { outline:none; border-color:var(--acc);
+         box-shadow:0 0 0 2px rgba(0,212,255,.15); }
+  input[type=file] { padding:8px; color:var(--muted); }
+  .logo-prev { margin-top:8px; width:80px; height:80px; object-fit:cover;
+               border-radius:10px; border:1px solid var(--line);
+               background:#0a0e17; display:none; }
+  .player-card { background:#0a0e17; border:1px solid var(--line);
+         border-radius:10px; padding:14px; margin-bottom:12px; }
+  .player-head { font-size:.8rem; font-weight:700; letter-spacing:1.5px;
+         color:var(--acc); margin-bottom:10px; }
+  .player-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media(max-width:520px){ .player-grid { grid-template-columns:1fr; } }
+  .player-grid .field { margin-bottom:0; }
+  button.primary { width:100%; margin-top:26px; padding:15px;
+         font:inherit; font-weight:700; letter-spacing:2px;
+         background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a;
+         border:0; border-radius:10px; cursor:pointer; font-size:1rem; }
+  button.primary:hover:not(:disabled) { filter:brightness(1.12); }
+  button.primary:disabled { opacity:.55; cursor:wait; }
+  .msg { padding:14px 16px; border-radius:10px; margin-bottom:22px; font-size:.92rem; }
+  .msg.err { background:rgba(255,77,94,.1); border:1px solid var(--err); color:#ff8b96; }
+  .msg.ok  { background:rgba(0,224,122,.1);  border:1px solid var(--ok);  color:#6cf0ad; }
+  .msg ul { margin:6px 0 0; padding-left:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">TEAM REGISTRATION</h1>
+  <p class="subtitle">Register your squad — 5 players, one shot at glory</p>
+
+  <div id="msgBox"></div>
+
+  <form id="regForm" class="card" novalidate>
+
+    <h2>Team Info</h2>
+
+    <div class="field">
+      <label for="team_name"><span class="num">1</span> TEAM NAME</label>
+      <input id="team_name" name="team_name" maxlength="100" required placeholder="Full team name">
+    </div>
+
+    <div class="field">
+      <label for="team_short"><span class="num">2</span> TEAM SHORT NAME</label>
+      <input id="team_short" name="team_short" maxlength="20" required placeholder="e.g. TX">
+    </div>
+
+    <div class="field">
+      <label for="team_logo"><span class="num">3</span> TEAM LOGO</label>
+      <input type="file" id="team_logo" name="team_logo"
+             accept="image/png,image/jpeg,image/webp" required>
+      <img id="logoPrev" class="logo-prev" alt="logo preview">
+    </div>
+
+    <div class="field">
+      <label for="team_mail"><span class="num">4</span> TEAM MAIL</label>
+      <input type="email" id="team_mail" name="team_mail" maxlength="120" required
+             placeholder="team@example.com">
+    </div>
+
+    <h2>Players</h2>
+    <div id="playerSlots"></div>
+
+    <button type="submit" class="primary" id="submitBtn">SUBMIT REGISTRATION</button>
+  </form>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getFirestore, collection, addDoc, getDocs,
+  query, where, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ==== তোমার নতুন ফায়ারবেস কনফিগ ====
+const firebaseConfig = {
+  apiKey: "AIzaSyAUQNgtoXkYvFbGdeJ2FSngSabDW1Fbnxw",
+  authDomain: "sayed-10d11.firebaseapp.com",
+  databaseURL: "https://sayed-10d11-default-rtdb.firebaseio.com",
+  projectId: "sayed-10d11",
+  storageBucket: "sayed-10d11.firebasestorage.app",
+  messagingSenderId: "502598539358",
+  appId: "1:502598539358:web:8d8f691f6fd99f7bea3ccf",
+  measurementId: "G-QRGK5F3J2L"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+const ROLES = ['RUSHER', 'SNIPER', 'BOMBER', 'SUPPORTER'];
+const MAX_LOGO_BYTES = 800 * 1024; // Base64 এর জন্য সর্বোচ্চ ৮০০ কিলোবাইট
+
+(function buildPlayers() {
+  const host = document.getElementById('playerSlots');
+  for (let i = 0; i < 5; i++) {
+    const div = document.createElement('div');
+    div.className = 'player-card';
+    div.innerHTML = `
+      <div class="player-head">PLAYER ${i + 1}</div>
+      <div class="player-grid">
+        <div class="field"><label>PLAYER NAME</label>
+          <input name="p${i}_name" maxlength="60" required></div>
+        <div class="field"><label>UID</label>
+          <input name="p${i}_uid" maxlength="40" required></div>
+        <div class="field"><label>ING NAME</label>
+          <input name="p${i}_ign" maxlength="60" required></div>
+        <div class="field"><label>ROLE</label>
+          <select name="p${i}_role" required>
+            <option value="">— Select —</option>
+            ${ROLES.map(r => `<option>${r}</option>`).join('')}
+          </select></div>
+      </div>`;
+    host.appendChild(div);
+  }
+})();
+
+document.getElementById('team_logo').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  const prev = document.getElementById('logoPrev');
+  if (!f) { prev.style.display = 'none'; return; }
+  if (f.size > MAX_LOGO_BYTES) {
+    showErrors(['Logo too large (max 800 KB).']);
+    e.target.value = ''; prev.style.display = 'none'; return;
+  }
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) {
+    showErrors(['Logo must be PNG, JPG, or WEBP.']);
+    e.target.value = ''; prev.style.display = 'none'; return;
+  }
+  const r = new FileReader();
+  r.onload = () => { prev.src = r.result; prev.style.display = 'block'; };
+  r.readAsDataURL(f);
+});
+
+function showErrors(list) {
+  const box = document.getElementById('msgBox');
+  if (!list || !list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="msg err"><strong>Fix these:</strong><ul>${
+    list.map(x => `<li>${escapeHtml(x)}</li>`).join('')
+  }</ul></div>`;
+}
+function showOk(t) {
+  document.getElementById('msgBox').innerHTML =
+    `<div class="msg ok">${escapeHtml(t)}</div>`;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const btn = document.getElementById('submitBtn');
+  const errors = [];
+
+  const teamName  = form.team_name.value.trim();
+  const teamShort = form.team_short.value.trim();
+  const teamMail  = form.team_mail.value.trim();
+  const logoFile  = form.team_logo.files[0];
+
+  if (!teamName)  errors.push('Team full name required.');
+  if (!teamShort) errors.push('Team short name required.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(teamMail)) errors.push('Valid team email required.');
+  if (!logoFile)  errors.push('Team logo required.');
+
+  const players = [];
+  for (let i = 0; i < 5; i++) {
+    const name = form[`p${i}_name`].value.trim();
+    const uid  = form[`p${i}_uid`].value.trim();
+    const ign  = form[`p${i}_ign`].value.trim();
+    const role = form[`p${i}_role`].value;
+    if (!name) errors.push(`Player ${i+1}: name required.`);
+    if (!uid)  errors.push(`Player ${i+1}: UID required.`);
+    if (!ign)  errors.push(`Player ${i+1}: IGN required.`);
+    if (!ROLES.includes(role)) errors.push(`Player ${i+1}: role invalid.`);
+    players.push({ name, uid, ign, role });
+  }
+  if (errors.length) { showErrors(errors); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'SAVING…';
+
+  try {
+    const qShort = query(collection(db, 'teams'), where('team_short', '==', teamShort));
+    const dupSnap = await getDocs(qShort);
+    if (!dupSnap.empty) {
+      showErrors([`Short name "${teamShort}" already registered.`]);
+      btn.disabled = false; btn.textContent = 'SUBMIT REGISTRATION';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const logoBase64 = reader.result;
+
+        await addDoc(collection(db, 'teams'), {
+          team_name:  teamName,
+          team_short: teamShort,
+          team_logo:  logoBase64,
+          team_mail:  teamMail,
+          players,
+          created_at: serverTimestamp()
+        });
+
+        form.reset();
+        document.getElementById('playerSlots')
+          .querySelectorAll('input, select').forEach(el => el.value = '');
+        document.getElementById('logoPrev').style.display = 'none';
+        showOk('Team registered successfully.');
+      } catch (err) {
+        console.error(err);
+        showErrors(['Server error: ' + (err.message || 'unknown')]);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'SUBMIT REGISTRATION';
+      }
+    };
+    reader.readAsDataURL(logoFile);
+
+  } catch (err) {
+    console.error(err);
+    showErrors(['Error: ' + err.message]);
+    btn.disabled = false; btn.textContent = 'SUBMIT REGISTRATION';
+  }
+});
+</script>
+</body>
+</html>
