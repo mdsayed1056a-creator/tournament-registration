@@ -6,71 +6,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin — Tournament Dashboard</title>
 <style>
-  :root { --bg:#0a0e17; --card:#121826; --line:#1f2a3a; --txt:#e6edf3;
-          --muted:#7d8da3; --acc:#00d4ff; --err:#ff4d5e; --ok:#00e07a; }
+  :root { 
+    --bg:#06080e; 
+    --card:#0d131f; 
+    --line:#1f2a3a; 
+    --txt:#e6edf3;
+    --muted:#7d8da3; 
+    --acc:#00d4ff; 
+    --acc-glow:rgba(0,212,255,0.2);
+    --err:#ff4d5e; 
+    --ok:#00e07a; 
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:'Segoe UI',system-ui,sans-serif;
-         background:#0a0e17; color:var(--txt); padding:28px 18px 60px; }
+  body { 
+    margin:0; 
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:radial-gradient(circle at top, #111a2e 0%, #06080e 60%); 
+    color:var(--txt); 
+    padding:28px 18px 60px; 
+    min-height:100vh;
+  }
   .wrap { max-width:800px; margin:0 auto; }
 
   /* Login Screen */
   #loginScreen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh; }
-  .login-box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:32px; width:100%; max-width:400px; text-align:center; }
-  .login-box h2 { margin:0 0 20px; color:var(--acc); }
-  .login-box input { width:100%; padding:12px; margin-bottom:12px; background:#0a0e17; color:var(--txt); border:1px solid var(--line); border-radius:8px; }
-  .login-box input:focus { outline:none; border-color:var(--acc); }
-  .login-box button { width:100%; padding:12px; background:var(--acc); color:#05121a; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:1rem; }
+  .login-box { background:rgba(13, 19, 31, 0.8); backdrop-filter:blur(10px); border:1px solid var(--acc); box-shadow:0 0 20px var(--acc-glow); border-radius:16px; padding:32px; width:100%; max-width:400px; text-align:center; }
+  .login-box h2 { margin:0 0 20px; color:var(--acc); font-weight:800; letter-spacing:1px;}
+  .login-box input { width:100%; padding:12px; margin-bottom:12px; background:#06080e; color:var(--txt); border:1px solid var(--line); border-radius:8px; transition:0.3s;}
+  .login-box input:focus { outline:none; border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow);}
+  .login-box button { width:100%; padding:14px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:8px; font-weight:800; cursor:pointer; font-size:1rem; letter-spacing:1px;}
   #loginError { color:var(--err); font-size:.9rem; margin-top:10px; display:none; }
 
   /* Dashboard */
   #dashboardScreen { display:none; }
   .header-wrap { margin-bottom:24px; border-bottom:1px solid var(--line); padding-bottom:16px; display:flex; justify-content:space-between; align-items:flex-start; }
-  .header-title h1 { font-size:1.5rem; margin:0 0 16px 0;
+  .header-title h1 { font-size:1.6rem; margin:0 0 16px 0; font-weight:800;
        background:linear-gradient(90deg,#00d4ff,#00e07a);
        -webkit-background-clip:text; -webkit-text-fill-color:transparent;
        letter-spacing:1px; }
   
-  .admin-tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
-  .tool-btn { padding:12px 20px; background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:10px; cursor:pointer; font-weight:700; font-size:.9rem; display:flex; align-items:center; gap:8px; transition:0.2s; flex:1 1 auto; justify-content:center;}
-  .tool-btn:hover { border-color:var(--acc); color:var(--acc); }
-  .tool-btn.active-tool { background:rgba(0,212,255,0.1); border-color:var(--acc); color:var(--acc); }
+  /* Tabs */
+  .admin-tools { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+  @media(min-width:600px) { .admin-tools { grid-template-columns:repeat(4, 1fr); } }
+  .tool-btn { padding:14px; background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:12px; cursor:pointer; font-weight:700; font-size:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; transition:0.3s; }
+  .tool-btn:hover { border-color:var(--acc); transform:translateY(-2px); box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+  .tool-btn.active-tool { background:linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,224,122,0.05)); border-color:var(--acc); color:var(--acc); box-shadow:0 0 15px var(--acc-glow); }
   
-  .stat-badge { background:var(--card); border:1px solid var(--line); padding:8px 16px;
-                border-radius:8px; font-size:.9rem; font-weight:600; color:var(--muted); }
-  .stat-badge span { color:var(--acc); font-size:1.1rem; margin-left:6px; font-weight:800; }
+  .stat-badge { background:var(--card); border:1px solid var(--line); padding:8px 16px; border-radius:10px; font-size:.9rem; font-weight:600; color:var(--muted); box-shadow:inset 0 0 10px rgba(0,0,0,0.5);}
+  .stat-badge span { color:var(--acc); font-size:1.2rem; margin-left:6px; font-weight:800; }
   
-  .logout-btn { padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96;
-                border:1px solid var(--err); border-radius:8px; cursor:pointer; font-weight:600; font-size:.85rem; }
+  .logout-btn { padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:10px; cursor:pointer; font-weight:700; font-size:.85rem; transition:0.2s;}
+  .logout-btn:hover { background:rgba(255,77,94,.2); }
 
-  /* Main Content Areas */
-  .content-area { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; display:none; }
-  .content-area.active { display:block; animation:fadeIn 0.3s ease; }
-  @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+  /* Content Areas */
+  .content-area { background:rgba(13, 19, 31, 0.6); border:1px solid var(--line); border-radius:16px; padding:24px; display:none; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+  .content-area.active { display:block; animation:fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  
+  .content-area h2 { font-size:1.3rem; color:var(--txt); margin-top:0; margin-bottom:20px; font-weight:700; border-left:4px solid var(--acc); padding-left:10px;}
   
   /* Form inputs */
-  .form-group { margin-bottom:16px; }
-  .form-group label { display:block; margin-bottom:6px; font-size:.9rem; font-weight:600; }
-  .form-group input, .form-group select { width:100%; padding:10px; background:#0a0e17; color:var(--txt); border:1px solid var(--line); border-radius:8px; }
-  .form-group input:focus, .form-group select:focus { outline:none; border-color:var(--acc); }
+  .form-group { margin-bottom:20px; }
+  .form-group label { display:block; margin-bottom:8px; font-size:.85rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
+  .form-group input, .form-group select { width:100%; padding:12px; background:#06080e; color:var(--txt); border:1px solid var(--line); border-radius:10px; font-size:.95rem; transition:0.3s;}
+  .form-group input:focus, .form-group select:focus { outline:none; border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow); }
   
   /* Team Checkbox Grid */
-  .team-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; max-height:300px; overflow-y:auto; padding:10px; background:#0a0e17; border:1px solid var(--line); border-radius:8px; }
-  .team-item { display:flex; align-items:center; gap:8px; background:var(--card); padding:8px; border-radius:6px; border:1px solid var(--line); cursor:pointer; font-size:.85rem;}
-  .team-item input { cursor:pointer; width:16px; height:16px;}
-  .team-item img { width:24px; height:24px; border-radius:4px; object-fit:cover;}
-  
-  .btn-primary { padding:12px; background:var(--acc); color:#05121a; border:none; border-radius:8px; font-weight:700; cursor:pointer; width:100%; margin-top:16px; }
+  .team-grid { display:grid; grid-template-columns:1fr; gap:10px; max-height:300px; overflow-y:auto; padding:10px; background:#06080e; border:1px solid var(--line); border-radius:10px; }
+  .team-item { display:flex; align-items:center; gap:12px; background:var(--card); padding:12px; border-radius:8px; border:1px solid var(--line); cursor:pointer; transition:0.2s;}
+  .team-item:hover { border-color:rgba(0,212,255,0.4);}
+  .team-item input { cursor:pointer; width:18px; height:18px; accent-color:var(--acc);}
+  .team-item img { width:36px; height:36px; border-radius:6px; object-fit:cover;}
+  .team-item span { font-weight:700; font-size:.95rem;}
+
+  .btn-primary { padding:16px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; width:100%; margin-top:10px; letter-spacing:1px; transition:0.3s;}
+  .btn-primary:hover:not(:disabled) { filter:brightness(1.1); box-shadow:0 0 15px var(--acc-glow);}
   .btn-primary:disabled { opacity:0.5; cursor:not-allowed;}
   
   /* Group List view */
-  .group-card { background:#0a0e17; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:12px; }
-  .group-card h3 { margin:0 0 8px; color:var(--acc); }
-  .group-card p { margin:0; font-size:.85rem; color:var(--muted); }
+  .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); }
+  .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800;}
+  .group-card p { margin:0 0 6px; font-size:.9rem; color:var(--muted); line-height:1.4;}
+  .group-card p strong { color:var(--txt); }
 
   /* Map Checkboxes */
-  .map-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .map-item { display:flex; align-items:center; gap:10px; background:#0a0e17; padding:12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
-  .map-item input { width:18px; height:18px; }
+  .map-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .map-item { display:flex; align-items:center; gap:12px; background:var(--card); padding:14px; border:1px solid var(--line); border-radius:10px; cursor:pointer; font-weight:600; transition:0.2s;}
+  .map-item:hover { border-color:var(--acc);}
+  .map-item input { width:20px; height:20px; accent-color:var(--acc); }
+
+  /* Netlify Badge Hide */
+  div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
 </head>
 <body>
@@ -94,25 +120,25 @@
           <div class="stat-badge">Total Teams: <span id="teamCount">0</span></div>
         </div>
       </div>
-      <button class="logout-btn" id="logoutBtn">Logout</button>
+      <button class="logout-btn" id="logoutBtn">LOGOUT</button>
     </div>
 
     <div class="admin-tools">
-      <button class="tool-btn" id="tab-teams">👥 TEAMS</button>
-      <button class="tool-btn active-tool" id="tab-group">📁 GROUPS</button>
-      <button class="tool-btn" id="tab-time">⏰ TIME & ROOM</button>
-      <button class="tool-btn" id="tab-map">🗺️ MAP ADD</button>
+      <button class="tool-btn" id="tab-teams"><span style="font-size:1.5rem;">👥</span> TEAMS</button>
+      <button class="tool-btn active-tool" id="tab-group"><span style="font-size:1.5rem;">📁</span> GROUPS</button>
+      <button class="tool-btn" id="tab-time"><span style="font-size:1.5rem;">⏰</span> TIME & ROOM</button>
+      <button class="tool-btn" id="tab-map"><span style="font-size:1.5rem;">🗺️</span> MAP ADD</button>
     </div>
 
     <!-- Teams Area -->
     <div id="area-teams" class="content-area">
-      <h2 style="margin-top:0; color:var(--acc);">Registered Teams</h2>
+      <h2>Registered Teams</h2>
       <div id="teamListContainer"></div>
     </div>
 
     <!-- Groups Area -->
     <div id="area-group" class="content-area active">
-      <h2 style="margin-top:0; color:var(--acc);">Create New Group</h2>
+      <h2>Create New Group</h2>
       
       <div class="form-group">
         <label>Group Name</label>
@@ -122,19 +148,19 @@
       <div class="form-group">
         <label>Select Teams (Max 12)</label>
         <div class="team-grid" id="groupTeamGrid"></div>
-        <p style="font-size:.8rem; color:var(--muted); margin-top:6px;" id="selectedCount">0 / 12 selected</p>
+        <p style="font-size:.85rem; color:var(--acc); margin-top:10px; font-weight:bold;" id="selectedCount">0 / 12 selected</p>
       </div>
 
       <button class="btn-primary" id="createGroupBtn">CREATE GROUP</button>
 
       <hr style="border-color:var(--line); margin:30px 0;">
-      <h3 style="color:var(--acc); margin-bottom:16px;">Existing Groups</h3>
+      <h3 style="color:var(--acc); margin-bottom:16px; font-size:1.2rem;">Existing Groups</h3>
       <div id="existingGroupsList"></div>
     </div>
 
     <!-- Time & Room Set Area -->
     <div id="area-time" class="content-area">
-      <h2 style="margin-top:0; color:var(--acc);">Set Match Time & Room Details</h2>
+      <h2>Set Match Time & Room Details</h2>
       
       <div class="form-group">
         <label>Select Group</label>
@@ -163,7 +189,7 @@
 
     <!-- Map Add Area -->
     <div id="area-map" class="content-area">
-      <h2 style="margin-top:0; color:var(--acc);">Add Maps</h2>
+      <h2>Add Maps</h2>
       
       <div class="form-group">
         <label>Select Group</label>
@@ -291,16 +317,16 @@ function renderTeamsForAdmin() {
   }
 
   container.innerHTML = allTeams.map(t => `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:#0a0e17; padding:12px; border:1px solid var(--line); border-radius:8px; margin-bottom:10px;">
-      <div style="display:flex; gap:10px; align-items:center;">
-        <img src="${escapeHtml(t.team_logo)}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:14px; border:1px solid var(--line); border-radius:10px; margin-bottom:10px;">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <img src="${escapeHtml(t.team_logo)}" style="width:45px; height:45px; border-radius:8px; object-fit:cover;">
         <div>
-          <h4 style="margin:0;">${escapeHtml(t.team_name)}</h4>
-          <span style="color:var(--acc); font-size:.8rem;">${escapeHtml(t.team_short)}</span>
+          <h4 style="margin:0; font-size:1rem;">${escapeHtml(t.team_name)}</h4>
+          <span style="color:var(--acc); font-size:.8rem; font-weight:700;">${escapeHtml(t.team_short)}</span>
           <span style="color:var(--muted); font-size:.75rem; display:block;">${escapeHtml(t.team_mail)}</span>
         </div>
       </div>
-      <button class="rm-btn" data-id="${t.id}" style="padding:8px 12px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:6px; cursor:pointer;">REMOVE</button>
+      <button class="rm-btn" data-id="${t.id}" style="padding:8px 12px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:6px; cursor:pointer; font-weight:bold;">REMOVE</button>
     </div>
   `).join('');
 
@@ -321,7 +347,7 @@ function renderGroupTeamGrid() {
   const grid = document.getElementById('groupTeamGrid');
   
   if (!allTeams.length) {
-    grid.innerHTML = '<p style="color:var(--muted); font-size:.85rem;">No teams available to select.</p>';
+    grid.innerHTML = '<p style="color:var(--muted); font-size:.85rem;">No teams available.</p>';
     return;
   }
 
@@ -333,7 +359,7 @@ function renderGroupTeamGrid() {
              data-mail="${escapeHtml(t.team_mail)}" 
              data-logo="${escapeHtml(t.team_logo)}">
       <img src="${escapeHtml(t.team_logo)}" alt="logo">
-      <span>${escapeHtml(t.team_short)}</span>
+      <span>${escapeHtml(t.team_name)} (${escapeHtml(t.team_short)})</span>
     </label>
   `).join('');
 
@@ -418,7 +444,7 @@ async function loadExistingGroups() {
         <p><strong>Time:</strong> ${g.matchTime ? new Date(g.matchTime).toLocaleString() : 'Not set'}</p>
         <p><strong>Room:</strong> ${g.roomId ? 'ID: '+escapeHtml(g.roomId)+' | Pass: '+escapeHtml(g.roomPass) : 'Not set'}</p>
         <p><strong>Maps:</strong> ${g.maps && g.maps.length ? g.maps.join(', ') : 'Not set'}</p>
-        <button class="del-group-btn" data-id="${g.id}" style="margin-top:8px; padding:6px 12px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:6px; cursor:pointer; font-size:.8rem;">DELETE GROUP</button>
+        <button class="del-group-btn" data-id="${g.id}" style="margin-top:12px; padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:8px; cursor:pointer; font-size:.85rem; font-weight:bold; transition:0.2s;">DELETE GROUP</button>
       </div>
     `).join('');
 
