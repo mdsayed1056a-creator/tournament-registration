@@ -90,26 +90,29 @@
   .p-uid { text-align: right; font-family: 'Oswald', sans-serif; font-size: 1rem; }
   .empty-msg { text-align: center; padding: 40px; color: #888; font-size: 1.2rem; }
 
-  /* Result Table Styles */
-  .result-section { display: none; margin: 0 15px 30px; background: var(--paper); border-radius: 8px; padding: 20px 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  /* Result Table Styles (Matching Screenshot) */
+  .result-section { display: block; margin: 0 15px 30px; background: var(--paper); border-radius: 8px; padding: 20px 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
   .result-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 15px;}
   .result-header h2 { font-family: 'Oswald'; font-size: 1.4rem; color: #111; margin:0;}
   .latest-badge { background: var(--accent); color: #000; padding: 2px 8px; font-size: .7rem; font-weight: 800; border-radius: 2px;}
+  
   .res-table { width: 100%; border-collapse: collapse; }
-  .res-table th { font-size: .75rem; color: #666; text-transform: uppercase; text-align: center; padding-bottom: 8px;}
+  .res-table th { font-size: .75rem; color: #000; text-transform: uppercase; text-align: center; padding-bottom: 8px; font-weight: 800;}
   .res-table th:nth-child(2) { text-align: left; }
   .res-row { border-bottom: 1px solid #ccc; }
-  .res-row td { padding: 8px 0; font-family: 'Oswald'; font-size: 1.1rem; text-align: center; }
+  .res-row td { padding: 8px 0; font-family: 'Oswald'; font-size: 1.2rem; text-align: center; font-weight: 600;}
   .res-row td:nth-child(2) { text-align: left; display: flex; align-items: center; gap: 10px;}
   
-  .rank-box { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: #333; color: #fff; font-size: .9rem; font-weight: bold; border-radius: 2px;}
+  .rank-box { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: #111; color: #fff; font-size: 1.1rem; font-weight: bold; border-radius: 2px;}
   .rank-box.top3 { background: var(--accent); color: #000; box-shadow: 0 2px 5px rgba(0,0,0,0.2);}
   
-  .team-name-badge { font-weight: 700; color: #111; text-transform: uppercase;}
-  .team-short-badge { font-size: .65rem; color: var(--red); font-weight: 800; margin-right: 5px; }
+  .team-info-block { display: flex; align-items: center; background: #111; padding: 6px 10px; border-radius: 2px; width: 100%; border-left: 3px solid var(--accent);}
+  .team-short-badge { font-size: .75rem; color: var(--red); font-weight: 800; margin-right: 8px; text-transform: uppercase;}
+  .team-name-badge { font-weight: 700; color: #fff; text-transform: uppercase; font-size: 1rem; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px;}
   
-  .res-row.dq-row { background: rgba(230, 41, 52, 0.1); border: 1px solid rgba(230, 41, 52, 0.3); margin-bottom: 10px; display: table-row; }
+  .res-row.dq-row { background: rgba(230, 41, 52, 0.1); border: 1px solid rgba(230, 41, 52, 0.3); }
   .res-row.dq-row td { color: var(--red); }
+  .res-row.dq-row .team-info-block { border-left-color: var(--red); }
   .dq-tag { background: var(--red); color: #fff; padding: 1px 6px; font-size: .6rem; border-radius: 2px; margin-left: 5px;}
   .dq-reason-box { background: rgba(230, 41, 52, 0.15); padding: 8px; border-radius: 4px; font-size: .8rem; color: var(--red); font-weight: 600; margin-top: 4px; line-height: 1.4;}
   .dq-reason-box span { display: block; font-size: .75rem; color: #333; font-weight: 400; margin-top: 2px;}
@@ -120,6 +123,7 @@
     .match-main-info .time-box h2 { font-size: 1.6rem; }
     .round-label { font-size: 1.2rem; padding: 6px 12px; }
     .round-info-box .group-tag { font-size: .9rem; padding: 6px 10px;}
+    .team-name-badge { max-width: 110px; font-size: .9rem; }
   }
 </style>
 </head>
@@ -253,6 +257,7 @@ async function loadTournamentData(userEmail) {
 
     const g = myGroup;
     const teamCount = g.teams.length;
+    const hasResult = g.results && g.results.length > 0;
     
     let timeDisplay = 'TBA', dateDisplay = 'Date TBA', countdownText = 'Waiting for time';
     if (g.matchTime) {
@@ -262,28 +267,50 @@ async function loadTournamentData(userEmail) {
       countdownText = 'Match Scheduled';
     }
 
-    let mapsHtml = '';
-    if (g.maps && g.maps.length > 0) {
-      mapsHtml = g.maps.slice(0, 2).map((m, idx) => `
-        <div class="map-item">
-          <span>M${idx+1}</span>
-          <img src="https://via.placeholder.com/200x100/333/fff?text=${m}" alt="${m}">
-          <h4>${m.toUpperCase()}</h4>
-        </div>
-      `).join('');
-    } else {
-      mapsHtml = `<div style="grid-column:1/-1; text-align:center; color:#888; padding:10px;">Maps not announced yet.</div>`;
-    }
+    // Maps & Room Details (Only needed if result is NOT declared yet)
+    let matchCardHtml = '';
+    if (!hasResult) {
+      let mapsHtml = '';
+      if (g.maps && g.maps.length > 0) {
+        mapsHtml = g.maps.slice(0, 2).map((m, idx) => `
+          <div class="map-item">
+            <span>M${idx+1}</span>
+            <img src="https://via.placeholder.com/200x100/333/fff?text=${m}" alt="${m}">
+            <h4>${m.toUpperCase()}</h4>
+          </div>
+        `).join('');
+      } else {
+        mapsHtml = `<div style="grid-column:1/-1; text-align:center; color:#888; padding:10px;">Maps not announced yet.</div>`;
+      }
 
-    let roomHtml = '';
-    if (g.roomId && g.roomPass) {
-      roomHtml = `
-        <div class="room-details-grid">
-          <div class="room-detail-item"><span>ID: ${escapeHtml(g.roomId)}</span><button class="copy-btn" onclick="copyText('${escapeHtml(g.roomId)}')">COPY</button></div>
-          <div class="room-detail-item"><span>Pass: ${escapeHtml(g.roomPass)}</span><button class="copy-btn" onclick="copyText('${escapeHtml(g.roomPass)}')">COPY</button></div>
-        </div>`;
-    } else {
-      roomHtml = `🔒 ম্যাচ শুরু ১০ মিনিট আগে রুম আইডি ও পাসওয়ার্ড এখানে আসবে।`;
+      let roomHtml = '';
+      if (g.roomId && g.roomPass) {
+        roomHtml = `
+          <div class="room-details-grid">
+            <div class="room-detail-item"><span>ID: ${escapeHtml(g.roomId)}</span><button class="copy-btn" onclick="copyText('${escapeHtml(g.roomId)}')">COPY</button></div>
+            <div class="room-detail-item"><span>Pass: ${escapeHtml(g.roomPass)}</span><button class="copy-btn" onclick="copyText('${escapeHtml(g.roomPass)}')">COPY</button></div>
+          </div>`;
+      } else {
+        roomHtml = `🔒 ম্যাচ শুরু ১০ মিনিট আগে রুম আইডি ও পাসওয়ার্ড এখানে আসবে।`;
+      }
+
+      matchCardHtml = `
+        <div class="match-card">
+          <div class="match-top-bar">
+            <div class="date">📅 ${dateDisplay}</div>
+            <div class="time-left">${countdownText}</div>
+          </div>
+          <div class="match-card-body">
+            <div class="match-type">ম্যাচ ১/১</div>
+            <div class="match-main-info">
+              <h1>${g.maps && g.maps.length > 0 ? g.maps[0].toUpperCase() : 'TBA'}</h1>
+              <div class="time-box"><p>ম্যাচ শুরু সময়</p><h2>${timeDisplay}</h2></div>
+            </div>
+            <div class="room-pass-box">${roomHtml}</div>
+            <div class="map-grid">${mapsHtml}</div>
+          </div>
+        </div>
+      `;
     }
 
     const teamsLogosHtml = g.teams.map(t => `
@@ -322,11 +349,8 @@ async function loadTournamentData(userEmail) {
 
     // Result Table Logic
     let resultHtml = '';
-    if (g.results && g.results.length > 0) {
-      // Create a map of team IDs to their DQ status from allTeams data
+    if (hasResult) {
       const dqTeamsMap = {};
-      // We need to fetch the DQ reason for teams in this group
-      // Since we have teamData from initial fetch, we can check teams in group
       for (let t of g.teams) {
         const tSnap = await getDoc(doc(db, 'teams', t.id));
         if (tSnap.exists() && tSnap.data().isDisqualified) {
@@ -334,12 +358,8 @@ async function loadTournamentData(userEmail) {
         }
       }
 
-      // Sort results by points desc
       const sortedResults = [...g.results].sort((a, b) => b.pts - a.pts);
-      
-      // Find DQ teams that might not have results (or have 0)
       const dqTeamList = g.teams.filter(t => dqTeamsMap[t.id]);
-
       const activeRes = sortedResults.filter(r => !dqTeamsMap[r.teamId]);
 
       const tableRows = activeRes.map((r, idx) => {
@@ -350,12 +370,12 @@ async function loadTournamentData(userEmail) {
           <tr class="res-row">
             <td><div class="rank-box ${rank <= 3 ? 'top3' : ''}">${rank}</div></td>
             <td>
-              <div>
+              <div class="team-info-block">
                 <div class="team-short-badge">${escapeHtml(teamInfo.short)}</div>
                 <div class="team-name-badge">${escapeHtml(teamInfo.name)}</div>
               </div>
             </td>
-            <td>${r.booyah}</td>
+            <td>${r.plc}</td>
             <td>${r.elims}</td>
             <td>${r.pts}</td>
           </tr>
@@ -367,7 +387,7 @@ async function loadTournamentData(userEmail) {
           <tr class="res-row dq-row">
             <td><div class="rank-box" style="background:#e62934;">-</div></td>
             <td>
-              <div>
+              <div class="team-info-block">
                 <div class="team-short-badge">${escapeHtml(t.short)}</div>
                 <div class="team-name-badge">${escapeHtml(t.name)} <span class="dq-tag">DQ</span></div>
               </div>
@@ -388,7 +408,7 @@ async function loadTournamentData(userEmail) {
       }).join('');
 
       resultHtml = `
-        <div class="result-section" style="display:block;">
+        <div class="result-section">
           <div class="result-header">
             <h2>ROUND 1 <span class="latest-badge">RESULT</span></h2>
           </div>
@@ -398,7 +418,7 @@ async function loadTournamentData(userEmail) {
               <tr>
                 <th style="width:30px;"></th>
                 <th>TEAMS</th>
-                <th style="color:#b8860b;">BOOYAH</th>
+                <th style="color:#b8860b;">PLC</th>
                 <th>ELIMS</th>
                 <th>PTS</th>
               </tr>
@@ -425,22 +445,7 @@ async function loadTournamentData(userEmail) {
         </div>
       </div>
 
-      <div class="match-card">
-        <div class="match-top-bar">
-          <div class="date">📅 ${dateDisplay}</div>
-          <div class="time-left">${countdownText}</div>
-        </div>
-        <div class="match-card-body">
-          <div class="match-type">ম্যাচ ১/১</div>
-          <div class="match-main-info">
-            <h1>${g.maps && g.maps.length > 0 ? g.maps[0].toUpperCase() : 'TBA'}</h1>
-            <div class="time-box"><p>ম্যাচ শুরু সময়</p><h2>${timeDisplay}</h2></div>
-          </div>
-          <div class="room-pass-box">${roomHtml}</div>
-          <div class="map-grid">${mapsHtml}</div>
-        </div>
-      </div>
-
+      ${matchCardHtml}
       ${resultHtml}
 
       <div class="paper-section">
