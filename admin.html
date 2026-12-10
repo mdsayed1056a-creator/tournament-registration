@@ -47,7 +47,7 @@
   
   /* Tabs */
   .admin-tools { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
-  @media(min-width:600px) { .admin-tools { grid-template-columns:repeat(3, 1fr); } } /* 3 columns for 5 items */
+  @media(min-width:600px) { .admin-tools { grid-template-columns:repeat(3, 1fr); } }
   .tool-btn { padding:14px; background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:12px; cursor:pointer; font-weight:700; font-size:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; transition:0.3s; }
   .tool-btn:hover { border-color:var(--acc); transform:translateY(-2px); box-shadow:0 5px 15px rgba(0,0,0,0.3);}
   .tool-btn.active-tool { background:linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,224,122,0.05)); border-color:var(--acc); color:var(--acc); box-shadow:0 0 15px var(--acc-glow); }
@@ -70,28 +70,18 @@
   .form-group label { display:block; margin-bottom:8px; font-size:.85rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
   .form-group input, .form-group select { width:100%; padding:12px; background:#06080e; color:var(--txt); border:1px solid var(--line); border-radius:10px; font-size:.95rem; transition:0.3s;}
   .form-group input:focus, .form-group select:focus { outline:none; border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow); }
-  
-  /* Team Checkbox Grid */
-  .team-grid { display:grid; grid-template-columns:1fr; gap:10px; max-height:300px; overflow-y:auto; padding:10px; background:#06080e; border:1px solid var(--line); border-radius:10px; }
-  .team-item { display:flex; align-items:center; gap:12px; background:var(--card); padding:12px; border-radius:8px; border:1px solid var(--line); cursor:pointer; transition:0.2s;}
-  .team-item:hover { border-color:rgba(0,212,255,0.4);}
-  .team-item input { cursor:pointer; width:18px; height:18px; accent-color:var(--acc);}
-  .team-item img { width:36px; height:36px; border-radius:6px; object-fit:cover;}
-  .team-item span { font-weight:700; font-size:.95rem;}
-  .team-item.disabled { opacity:0.4; cursor:not-allowed; }
 
   .btn-primary { padding:16px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; width:100%; margin-top:10px; letter-spacing:1px; transition:0.3s;}
   .btn-primary:hover:not(:disabled) { filter:brightness(1.1); box-shadow:0 0 15px var(--acc-glow);}
   .btn-primary:disabled { opacity:0.5; cursor:not-allowed;}
   
-  /* Group List view */
+  /* Group View Details */
   .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); cursor:pointer; transition:0.2s;}
   .group-card:hover { border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow);}
   .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800;}
   .group-card p { margin:0 0 6px; font-size:.9rem; color:var(--muted); line-height:1.4;}
   .group-card p strong { color:var(--txt); }
-
-  /* Group View Details */
+  
   .group-view-details { display:none; background:#06080e; border:1px solid var(--acc); border-radius:12px; padding:20px; margin-top:20px; animation:fadeIn 0.3s; }
   .group-view-details h3 { margin:0 0 16px; color:var(--acc); font-size:1.3rem; border-bottom:1px dashed var(--line); padding-bottom:10px;}
   .gv-team-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
@@ -148,19 +138,14 @@
       <div id="teamListContainer"></div>
     </div>
 
-    <!-- Create Groups Area -->
+    <!-- Create Groups Area (Simplified) -->
     <div id="area-group" class="content-area active">
       <h2>Create New Group</h2>
+      <p style="color:var(--muted); font-size:.9rem; margin-bottom:20px;">System will automatically select the next available teams for this group.</p>
       
       <div class="form-group">
         <label>Group Name</label>
         <input type="text" id="groupNameInput" placeholder="e.g. Group A" maxlength="20">
-      </div>
-
-      <div class="form-group">
-        <label>Select Teams (Max 12) <span style="font-size:.7rem; color:#ff4d5e; margin-left:5px;">(Teams already in a group are disabled)</span></label>
-        <div class="team-grid" id="groupTeamGrid"></div>
-        <p style="font-size:.85rem; color:var(--acc); margin-top:10px; font-weight:bold;" id="selectedCount">0 / 12 selected</p>
       </div>
 
       <button class="btn-primary" id="createGroupBtn">CREATE GROUP</button>
@@ -323,7 +308,6 @@ async function loadInitialData() {
     
     renderTeamsForAdmin();
     await loadExistingGroups();
-    renderGroupTeamGrid(); // Render this AFTER groups are loaded to know which teams are taken
   } catch (err) {
     console.error(err);
     alert("Failed to load data: " + err.message);
@@ -361,70 +345,30 @@ function renderTeamsForAdmin() {
   });
 }
 
-const MAX_TEAMS = 12;
-let selectedTeamCount = 0;
-
-function renderGroupTeamGrid() {
-  const grid = document.getElementById('groupTeamGrid');
-  
-  if (!allTeams.length) {
-    grid.innerHTML = '<p style="color:var(--muted); font-size:.85rem;">No teams available.</p>';
-    return;
-  }
-
-  // Create a set of all team IDs already assigned to a group
-  const assignedTeamIds = new Set();
-  allGroups.forEach(g => {
-    if(g.teams) {
-      g.teams.forEach(t => assignedTeamIds.add(t.id));
-    }
-  });
-
-  grid.innerHTML = allTeams.map(t => {
-    const isAssigned = assignedTeamIds.has(t.id);
-    return `
-      <label class="team-item ${isAssigned ? 'disabled' : ''}">
-        <input type="checkbox" class="team-checkbox" value="${t.id}" 
-               data-name="${escapeHtml(t.team_name)}" 
-               data-short="${escapeHtml(t.team_short)}" 
-               data-mail="${escapeHtml(t.team_mail)}" 
-               data-logo="${escapeHtml(t.team_logo)}"
-               ${isAssigned ? 'disabled' : ''}>
-        <img src="${escapeHtml(t.team_logo)}" alt="logo">
-        <span>${escapeHtml(t.team_name)} (${escapeHtml(t.team_short)})</span>
-        ${isAssigned ? '<span style="font-size:.7rem; color:#ff4d5e; margin-left:auto;">In Group</span>' : ''}
-      </label>
-    `;
-  }).join('');
-
-  const checkboxes = grid.querySelectorAll('.team-checkbox:not(:disabled)');
-  checkboxes.forEach(cb => {
-    cb.addEventListener('change', () => {
-      const checkedCount = grid.querySelectorAll('.team-checkbox:checked').length;
-      if (checkedCount > MAX_TEAMS) {
-        cb.checked = false;
-        alert(`You can only select up to ${MAX_TEAMS} teams.`);
-        return;
-      }
-      selectedTeamCount = grid.querySelectorAll('.team-checkbox:checked').length;
-      document.getElementById('selectedCount').textContent = `${selectedTeamCount} / 12 selected`;
-    });
-  });
-}
-
+// Auto Group Creation Logic
 document.getElementById('createGroupBtn').addEventListener('click', async () => {
   const groupName = document.getElementById('groupNameInput').value.trim();
-  const selectedCheckboxes = document.querySelectorAll('.team-checkbox:checked');
-  
   if (!groupName) return alert('Please enter a group name.');
-  if (selectedCheckboxes.length === 0) return alert('Please select at least 1 team.');
-  
-  const selectedTeams = Array.from(selectedCheckboxes).map(cb => ({
-    id: cb.value,
-    name: cb.dataset.name,
-    short: cb.dataset.short,
-    mail: cb.dataset.mail,
-    logo: cb.dataset.logo
+
+  // Find teams that are NOT yet assigned to any group
+  const assignedTeamIds = new Set();
+  allGroups.forEach(g => {
+    if(g.teams) g.teams.forEach(t => assignedTeamIds.add(t.id));
+  });
+
+  const availableTeams = allTeams.filter(t => !assignedTeamIds.has(t.id));
+
+  if (availableTeams.length === 0) {
+    return alert('All registered teams are already assigned to groups!');
+  }
+
+  // Take up to 12 teams
+  const teamsToAdd = availableTeams.slice(0, 12).map(t => ({
+    id: t.id,
+    name: t.team_name,
+    short: t.team_short,
+    mail: t.team_mail,
+    logo: t.team_logo
   }));
 
   const btn = document.getElementById('createGroupBtn');
@@ -434,7 +378,7 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
   try {
     await addDoc(collection(db, 'groups'), {
       groupName: groupName,
-      teams: selectedTeams,
+      teams: teamsToAdd,
       matchTime: null,
       roomId: null,
       roomPass: null,
@@ -442,12 +386,10 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
       createdAt: serverTimestamp()
     });
     
-    alert('Group created successfully!');
+    alert(`Group created successfully with ${teamsToAdd.length} teams!`);
     document.getElementById('groupNameInput').value = '';
-    document.querySelectorAll('.team-checkbox').forEach(cb => cb.checked = false);
-    document.getElementById('selectedCount').textContent = `0 / 12 selected`;
     
-    await loadInitialData(); // Reload to refresh assigned teams and group views
+    await loadInitialData(); // Reload to refresh group views
   } catch (err) {
     console.error(err);
     alert('Error creating group: ' + err.message);
@@ -471,7 +413,6 @@ async function loadExistingGroups() {
       return;
     }
 
-    // Render for Group View Tab
     listDiv.innerHTML = allGroups.map(g => `
       <div class="group-card" onclick="viewGroupDetails('${g.id}')">
         <h3>${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
