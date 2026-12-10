@@ -47,7 +47,7 @@
   
   /* Tabs */
   .admin-tools { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
-  @media(min-width:600px) { .admin-tools { grid-template-columns:repeat(4, 1fr); } }
+  @media(min-width:600px) { .admin-tools { grid-template-columns:repeat(3, 1fr); } } /* 3 columns for 5 items */
   .tool-btn { padding:14px; background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:12px; cursor:pointer; font-weight:700; font-size:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; transition:0.3s; }
   .tool-btn:hover { border-color:var(--acc); transform:translateY(-2px); box-shadow:0 5px 15px rgba(0,0,0,0.3);}
   .tool-btn.active-tool { background:linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,224,122,0.05)); border-color:var(--acc); color:var(--acc); box-shadow:0 0 15px var(--acc-glow); }
@@ -78,16 +78,28 @@
   .team-item input { cursor:pointer; width:18px; height:18px; accent-color:var(--acc);}
   .team-item img { width:36px; height:36px; border-radius:6px; object-fit:cover;}
   .team-item span { font-weight:700; font-size:.95rem;}
+  .team-item.disabled { opacity:0.4; cursor:not-allowed; }
 
   .btn-primary { padding:16px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; width:100%; margin-top:10px; letter-spacing:1px; transition:0.3s;}
   .btn-primary:hover:not(:disabled) { filter:brightness(1.1); box-shadow:0 0 15px var(--acc-glow);}
   .btn-primary:disabled { opacity:0.5; cursor:not-allowed;}
   
   /* Group List view */
-  .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); }
+  .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); cursor:pointer; transition:0.2s;}
+  .group-card:hover { border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow);}
   .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800;}
   .group-card p { margin:0 0 6px; font-size:.9rem; color:var(--muted); line-height:1.4;}
   .group-card p strong { color:var(--txt); }
+
+  /* Group View Details */
+  .group-view-details { display:none; background:#06080e; border:1px solid var(--acc); border-radius:12px; padding:20px; margin-top:20px; animation:fadeIn 0.3s; }
+  .group-view-details h3 { margin:0 0 16px; color:var(--acc); font-size:1.3rem; border-bottom:1px dashed var(--line); padding-bottom:10px;}
+  .gv-team-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  @media(max-width:400px) { .gv-team-grid { grid-template-columns:repeat(3, 1fr); } }
+  .gv-team-item { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative;}
+  .gv-team-item img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; border:1px solid #333;}
+  .gv-team-item span { font-family:'Oswald', sans-serif; font-size:.8rem; font-weight:700; color:#fff; letter-spacing:1px; background:rgba(0,0,0,0.6); width:100%; text-align:center; padding:2px 0; border-radius:2px;}
+  .close-gv { background:none; border:1px solid var(--err); color:var(--err); padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:16px; font-weight:bold;}
 
   /* Map Checkboxes */
   .map-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -95,7 +107,6 @@
   .map-item:hover { border-color:var(--acc);}
   .map-item input { width:20px; height:20px; accent-color:var(--acc); }
 
-  /* Netlify Badge Hide */
   div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
 </head>
@@ -125,7 +136,8 @@
 
     <div class="admin-tools">
       <button class="tool-btn" id="tab-teams"><span style="font-size:1.5rem;">👥</span> TEAMS</button>
-      <button class="tool-btn active-tool" id="tab-group"><span style="font-size:1.5rem;">📁</span> GROUPS</button>
+      <button class="tool-btn active-tool" id="tab-group"><span style="font-size:1.5rem;">📁</span> CREATE GROUP</button>
+      <button class="tool-btn" id="tab-gview"><span style="font-size:1.5rem;">📊</span> GROUP VIEW</button>
       <button class="tool-btn" id="tab-time"><span style="font-size:1.5rem;">⏰</span> TIME & ROOM</button>
       <button class="tool-btn" id="tab-map"><span style="font-size:1.5rem;">🗺️</span> MAP ADD</button>
     </div>
@@ -136,7 +148,7 @@
       <div id="teamListContainer"></div>
     </div>
 
-    <!-- Groups Area -->
+    <!-- Create Groups Area -->
     <div id="area-group" class="content-area active">
       <h2>Create New Group</h2>
       
@@ -146,16 +158,26 @@
       </div>
 
       <div class="form-group">
-        <label>Select Teams (Max 12)</label>
+        <label>Select Teams (Max 12) <span style="font-size:.7rem; color:#ff4d5e; margin-left:5px;">(Teams already in a group are disabled)</span></label>
         <div class="team-grid" id="groupTeamGrid"></div>
         <p style="font-size:.85rem; color:var(--acc); margin-top:10px; font-weight:bold;" id="selectedCount">0 / 12 selected</p>
       </div>
 
       <button class="btn-primary" id="createGroupBtn">CREATE GROUP</button>
+    </div>
 
-      <hr style="border-color:var(--line); margin:30px 0;">
-      <h3 style="color:var(--acc); margin-bottom:16px; font-size:1.2rem;">Existing Groups</h3>
-      <div id="existingGroupsList"></div>
+    <!-- Group View Area -->
+    <div id="area-gview" class="content-area">
+      <h2>All Groups</h2>
+      <p style="color:var(--muted); font-size:.9rem; margin-bottom:15px;">Click on a group to view its teams.</p>
+      <div id="groupViewList"></div>
+      
+      <!-- Selected Group Details -->
+      <div id="groupViewDetails" class="group-view-details">
+        <h3 id="gvTitle">Group Details</h3>
+        <div class="gv-team-grid" id="gvTeamGrid"></div>
+        <button class="close-gv" onclick="document.getElementById('groupViewDetails').style.display='none'">CLOSE DETAILS</button>
+      </div>
     </div>
 
     <!-- Time & Room Set Area -->
@@ -281,7 +303,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
 
 document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-const tabs = ['teams', 'group', 'time', 'map'];
+const tabs = ['teams', 'group', 'gview', 'time', 'map'];
 tabs.forEach(tab => {
   document.getElementById(`tab-${tab}`).addEventListener('click', () => {
     tabs.forEach(t => {
@@ -300,9 +322,8 @@ async function loadInitialData() {
     document.getElementById('teamCount').textContent = allTeams.length;
     
     renderTeamsForAdmin();
-    renderGroupTeamGrid();
     await loadExistingGroups();
-
+    renderGroupTeamGrid(); // Render this AFTER groups are loaded to know which teams are taken
   } catch (err) {
     console.error(err);
     alert("Failed to load data: " + err.message);
@@ -351,19 +372,32 @@ function renderGroupTeamGrid() {
     return;
   }
 
-  grid.innerHTML = allTeams.map(t => `
-    <label class="team-item">
-      <input type="checkbox" class="team-checkbox" value="${t.id}" 
-             data-name="${escapeHtml(t.team_name)}" 
-             data-short="${escapeHtml(t.team_short)}" 
-             data-mail="${escapeHtml(t.team_mail)}" 
-             data-logo="${escapeHtml(t.team_logo)}">
-      <img src="${escapeHtml(t.team_logo)}" alt="logo">
-      <span>${escapeHtml(t.team_name)} (${escapeHtml(t.team_short)})</span>
-    </label>
-  `).join('');
+  // Create a set of all team IDs already assigned to a group
+  const assignedTeamIds = new Set();
+  allGroups.forEach(g => {
+    if(g.teams) {
+      g.teams.forEach(t => assignedTeamIds.add(t.id));
+    }
+  });
 
-  const checkboxes = grid.querySelectorAll('.team-checkbox');
+  grid.innerHTML = allTeams.map(t => {
+    const isAssigned = assignedTeamIds.has(t.id);
+    return `
+      <label class="team-item ${isAssigned ? 'disabled' : ''}">
+        <input type="checkbox" class="team-checkbox" value="${t.id}" 
+               data-name="${escapeHtml(t.team_name)}" 
+               data-short="${escapeHtml(t.team_short)}" 
+               data-mail="${escapeHtml(t.team_mail)}" 
+               data-logo="${escapeHtml(t.team_logo)}"
+               ${isAssigned ? 'disabled' : ''}>
+        <img src="${escapeHtml(t.team_logo)}" alt="logo">
+        <span>${escapeHtml(t.team_name)} (${escapeHtml(t.team_short)})</span>
+        ${isAssigned ? '<span style="font-size:.7rem; color:#ff4d5e; margin-left:auto;">In Group</span>' : ''}
+      </label>
+    `;
+  }).join('');
+
+  const checkboxes = grid.querySelectorAll('.team-checkbox:not(:disabled)');
   checkboxes.forEach(cb => {
     cb.addEventListener('change', () => {
       const checkedCount = grid.querySelectorAll('.team-checkbox:checked').length;
@@ -413,7 +447,7 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
     document.querySelectorAll('.team-checkbox').forEach(cb => cb.checked = false);
     document.getElementById('selectedCount').textContent = `0 / 12 selected`;
     
-    await loadExistingGroups();
+    await loadInitialData(); // Reload to refresh assigned teams and group views
   } catch (err) {
     console.error(err);
     alert('Error creating group: ' + err.message);
@@ -424,7 +458,7 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
 });
 
 async function loadExistingGroups() {
-  const listDiv = document.getElementById('existingGroupsList');
+  const listDiv = document.getElementById('groupViewList');
   listDiv.innerHTML = '<p style="color:var(--muted);">Loading groups...</p>';
 
   try {
@@ -437,25 +471,15 @@ async function loadExistingGroups() {
       return;
     }
 
+    // Render for Group View Tab
     listDiv.innerHTML = allGroups.map(g => `
-      <div class="group-card">
-        <h3>${escapeHtml(g.groupName)}</h3>
-        <p><strong>Teams (${g.teams.length}):</strong> ${g.teams.map(t => escapeHtml(t.short || t.name)).join(', ')}</p>
+      <div class="group-card" onclick="viewGroupDetails('${g.id}')">
+        <h3>${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
+        <p><strong>Total Teams:</strong> ${g.teams.length} / 12</p>
         <p><strong>Time:</strong> ${g.matchTime ? new Date(g.matchTime).toLocaleString() : 'Not set'}</p>
-        <p><strong>Room:</strong> ${g.roomId ? 'ID: '+escapeHtml(g.roomId)+' | Pass: '+escapeHtml(g.roomPass) : 'Not set'}</p>
         <p><strong>Maps:</strong> ${g.maps && g.maps.length ? g.maps.join(', ') : 'Not set'}</p>
-        <button class="del-group-btn" data-id="${g.id}" style="margin-top:12px; padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:8px; cursor:pointer; font-size:.85rem; font-weight:bold; transition:0.2s;">DELETE GROUP</button>
       </div>
     `).join('');
-
-    listDiv.querySelectorAll('.del-group-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        if (!confirm('Delete this group?')) return;
-        btn.disabled = true;
-        await deleteDoc(doc(db, 'groups', btn.dataset.id));
-        await loadExistingGroups();
-      });
-    });
 
     populateGroupDropdowns(allGroups);
 
@@ -463,6 +487,24 @@ async function loadExistingGroups() {
     console.error(err);
     listDiv.innerHTML = '<p style="color:var(--err);">Error loading groups.</p>';
   }
+}
+
+window.viewGroupDetails = function(groupId) {
+  const g = allGroups.find(x => x.id === groupId);
+  if (!g) return;
+
+  document.getElementById('gvTitle').textContent = g.groupName + " Teams";
+  
+  const grid = document.getElementById('gvTeamGrid');
+  grid.innerHTML = g.teams.map(t => `
+    <div class="gv-team-item">
+      <img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}">
+      <span>${escapeHtml(t.short)}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('groupViewDetails').style.display = 'block';
+  document.getElementById('groupViewDetails').scrollIntoView({ behavior: 'smooth' });
 }
 
 function populateGroupDropdowns(groups) {
