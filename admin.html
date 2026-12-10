@@ -36,8 +36,7 @@
   
   .stat-badge { background:var(--card); border:1px solid var(--line); padding:8px 16px; border-radius:10px; font-size:.9rem; font-weight:600; color:var(--muted); box-shadow:inset 0 0 10px rgba(0,0,0,0.5);}
   .stat-badge span { color:var(--acc); font-size:1.2rem; margin-left:6px; font-weight:800; }
-  
-  .logout-btn { padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:10px; cursor:pointer; font-weight:700; font-size:.85rem; transition:0.2s;}
+  .logout-btn { padding:8px 16px; background:rgba(255,77,94,.1); color:#ff8b96; border:1px solid var(--err); border-radius:10px; cursor:pointer; font-weight:700; font-size:.85rem; }
 
   .content-area { background:rgba(13, 19, 31, 0.6); border:1px solid var(--line); border-radius:16px; padding:24px; display:none; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
   .content-area.active { display:block; animation:fadeIn 0.4s ease; }
@@ -70,7 +69,6 @@
   .team-info img { width:45px; height:45px; border-radius:8px; object-fit:cover; }
   .team-info h4 { margin:0; font-size:1rem; }
   .team-info .tshort { color:var(--acc); font-size:.8rem; font-weight:700; }
-  
   .dq-badge { background:var(--err); color:#fff; padding:2px 8px; border-radius:4px; font-size:.7rem; font-weight:bold; margin-left:8px;}
   
   /* Modals */
@@ -86,7 +84,7 @@
   .result-input-row { display:flex; justify-content:space-between; align-items:center; background:#06080e; padding:10px; border:1px solid var(--line); border-radius:8px; margin-bottom:10px; gap:10px;}
   .result-input-row img { width:30px; height:30px; border-radius:4px; object-fit:cover;}
   .result-input-row span { font-weight:700; font-size:.85rem; flex:1; }
-  .result-input-row input { width:50px; padding:6px; text-align:center; background:#0a0e17; color:var(--txt); border:1px solid #333; border-radius:4px; font-size:.85rem;}
+  .result-input-row input { width:45px; padding:6px; text-align:center; background:#0a0e17; color:var(--txt); border:1px solid #333; border-radius:4px; font-size:.85rem;}
 
   div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
@@ -120,7 +118,7 @@
       <button class="tool-btn" id="tab-gview"><span style="font-size:1.5rem;">📊</span> GROUP VIEW</button>
       <button class="tool-btn" id="tab-time"><span style="font-size:1.5rem;">⏰</span> TIME & ROOM</button>
       <button class="tool-btn" id="tab-map"><span style="font-size:1.5rem;">🗺️</span> MAP ADD</button>
-      <button class="tool-btn" id="tab-result"><span style="font-size:1.5rem;">🏆</span> RESULT ADD</button>
+      <button class="tool-btn active-tool" id="tab-result"><span style="font-size:1.5rem;">🏆</span> RESULT ADD</button>
     </div>
 
     <div id="area-teams" class="content-area">
@@ -137,7 +135,7 @@
       <button class="btn-primary" id="createGroupBtn">CREATE GROUP</button>
     </div>
 
-    <div id="area-gview" class="content-area active">
+    <div id="area-gview" class="content-area">
       <h2>All Groups</h2>
       <div id="groupViewList"></div>
       <div id="groupViewDetails" class="group-view-details">
@@ -186,16 +184,16 @@
       <button class="btn-primary" id="saveMapBtn">SAVE MAPS</button>
     </div>
 
-    <!-- New Result Add Area -->
-    <div id="area-result" class="content-area">
-      <h2>Add / Update Match Results</h2>
+    <!-- Result Add Area -->
+    <div id="area-result" class="content-area active">
+      <h2>Add Match Results</h2>
       <div class="form-group">
         <label>Select Group</label>
         <select id="resultGroupSelect" onchange="loadResultInputs()"><option value="">-- Select a group --</option></select>
       </div>
       
       <div id="resultInputsContainer" style="display:none;">
-        <p style="font-size:.8rem; color:var(--muted); margin-bottom:10px;">Enter points for each team. DQ teams are automatically excluded.</p>
+        <p style="font-size:.8rem; color:var(--muted); margin-bottom:10px;">Enter: PLC (Placement), ELIMS, PTS (Points)</p>
         <div id="resultInputsList"></div>
         <button class="btn-primary" id="saveResultBtn" style="margin-top:20px;">SAVE RESULTS</button>
       </div>
@@ -229,11 +227,11 @@
 <div class="modal" id="teamInfoModal">
   <div class="modal-content">
     <button class="close-modal-btn" onclick="document.getElementById('teamInfoModal').style.display='none'">✕</button>
-    <div class="modal-team-header">
-      <img id="tiLogo" src="">
+    <div style="display:flex; align-items:center; gap:15px; border-bottom:1px solid #333; padding-bottom:10px; margin-bottom:15px;">
+      <img id="tiLogo" src="" style="width:50px; height:50px; border-radius:8px; object-fit:cover;">
       <div>
-        <h3 id="tiName"></h3>
-        <p id="tiShort"></p>
+        <h3 id="tiName" style="margin:0; color:var(--acc);"></h3>
+        <p id="tiShort" style="margin:0; font-size:.8rem; color:#888;"></p>
       </div>
     </div>
     <div id="tiPlayersList"></div>
@@ -291,9 +289,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
   if (!email || !pass) return;
   try {
     await signInWithEmailAndPassword(auth, email, pass);
-  } catch (err) {
-    alert('Login failed: ' + err.message);
-  }
+  } catch (err) { alert('Login failed: ' + err.message); }
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
@@ -342,19 +338,16 @@ window.openTeamModal = function(teamId) {
   const team = allTeams.find(t => t.id === teamId);
   if(!team) return;
   currentSelectedTeam = team;
-  
   document.getElementById('modalTeamName').textContent = team.team_name;
   document.getElementById('dqOptions').style.display = team.isDisqualified ? 'none' : 'block';
   
   const dqBtn = document.getElementById('confirmDqBtn');
   if(team.isDisqualified) {
     dqBtn.textContent = 'CANCEL DISQUALIFICATION';
-    dqBtn.style.color = '#00e07a';
-    dqBtn.style.borderColor = '#00e07a';
+    dqBtn.style.color = '#00e07a'; dqBtn.style.borderColor = '#00e07a';
   } else {
     dqBtn.textContent = 'DISQUALIFY TEAM';
-    dqBtn.style.color = 'var(--err)';
-    dqBtn.style.borderColor = 'var(--err)';
+    dqBtn.style.color = 'var(--err)'; dqBtn.style.borderColor = 'var(--err)';
   }
   document.getElementById('teamModal').style.display = 'flex';
 }
@@ -390,8 +383,7 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
   const assignedTeamIds = new Set();
   allGroups.forEach(g => { if(g.teams) g.teams.forEach(t => assignedTeamIds.add(t.id)); });
   const availableTeams = allTeams.filter(t => !assignedTeamIds.has(t.id) && !t.isDisqualified);
-
-  if (availableTeams.length === 0) return alert('All teams are already assigned or DQed!');
+  if (availableTeams.length === 0) return alert('All teams assigned or DQed!');
 
   const teamsToAdd = availableTeams.slice(0, 12).map(t => ({ id: t.id, name: t.team_name, short: t.team_short, mail: t.team_mail, logo: t.team_logo }));
 
@@ -414,7 +406,7 @@ async function loadExistingGroups() {
 
   listDiv.innerHTML = allGroups.map(g => `
     <div class="group-card" onclick="viewGroupDetails('${g.id}')">
-      <h3>${escapeHtml(g.groupName)} <span style="font-size:.8rem; color:var(--muted); font-weight:normal;">(Click to view)</span></h3>
+      <h3>${escapeHtml(g.groupName)}</h3>
       <p><strong>Total Teams:</strong> ${g.teams.length} / 12</p>
     </div>
   `).join('');
@@ -450,17 +442,13 @@ window.showTeamInfo = async function(teamId) {
     document.getElementById('tiLogo').src = t.team_logo;
     document.getElementById('tiName').textContent = t.team_name;
     document.getElementById('tiShort').textContent = `[${t.team_short}] ${t.team_mail}`;
-    
     playersDiv.innerHTML = (t.players || []).map((p, idx) => `
-      <div class="player-item">
-        <div class="player-item-left">
-          <div class="p-avatar">${p.ign ? p.ign.charAt(0).toUpperCase() : '?'}</div>
-          <div>
-            <div class="p-name">${escapeHtml(p.ign)}</div>
-            <div class="p-role">${p.role ? p.role.toLowerCase() : ''}${idx===0?' (Leader)':''}</div>
-          </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#06080e; padding:10px; border-radius:6px; margin-bottom:8px;">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div style="width:30px; height:30px; background:#333; color:var(--acc); border-radius:4px; display:flex; align-items:center; justify-content:center; font-weight:bold;">${p.ign ? p.ign.charAt(0).toUpperCase() : '?'}</div>
+          <div><div style="font-weight:bold; font-size:.9rem;">${escapeHtml(p.ign)}</div><div style="font-size:.7rem; color:#888;">${p.role ? p.role.toLowerCase() : ''}${idx===0?' (Leader)':''}</div></div>
         </div>
-        <div class="p-uid">UID: ${escapeHtml(p.uid)}</div>
+        <div style="font-family:Oswald; font-size:.9rem;">UID: ${escapeHtml(p.uid)}</div>
       </div>
     `).join('');
   }
@@ -529,17 +517,15 @@ window.loadResultInputs = function() {
   const group = allGroups.find(g => g.id === groupId);
   if (!group) return;
 
-  // We will show inputs for all teams in the group
   list.innerHTML = group.teams.map(t => {
-    // Check if we already have saved result for this team
-    const saved = (group.results || []).find(r => r.teamId === t.id) || { booyah: 0, elims: 0, pts: 0 };
+    const saved = (group.results || []).find(r => r.teamId === t.id) || { plc: 0, elims: 0, pts: 0 };
     return `
       <div class="result-input-row" id="res-row-${t.id}">
         <img src="${escapeHtml(t.logo)}">
         <span>${escapeHtml(t.short)}</span>
-        <input type="number" placeholder="B" value="${saved.booyah}" id="res-b-${t.id}" title="Booyah">
-        <input type="number" placeholder="E" value="${saved.elims}" id="res-e-${t.id}" title="Elims">
-        <input type="number" placeholder="P" value="${saved.pts}" id="res-p-${t.id}" title="Points">
+        <input type="number" placeholder="PLC" value="${saved.plc}" id="res-plc-${t.id}" title="Placement">
+        <input type="number" placeholder="ELIMS" value="${saved.elims}" id="res-e-${t.id}" title="Elims">
+        <input type="number" placeholder="PTS" value="${saved.pts}" id="res-p-${t.id}" title="Points">
       </div>
     `;
   }).join('');
@@ -555,7 +541,7 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
   const newResults = group.teams.map(t => {
     return {
       teamId: t.id,
-      booyah: parseInt(document.getElementById(`res-b-${t.id}`).value) || 0,
+      plc: parseInt(document.getElementById(`res-plc-${t.id}`).value) || 0,
       elims: parseInt(document.getElementById(`res-e-${t.id}`).value) || 0,
       pts: parseInt(document.getElementById(`res-p-${t.id}`).value) || 0
     };
@@ -565,11 +551,8 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
     await updateDoc(doc(db, 'groups', groupId), { results: newResults });
     alert('Results Saved!');
     await loadExistingGroups();
-  } catch (e) {
-    alert('Error: ' + e.message);
-  }
+  } catch (e) { alert('Error: ' + e.message); }
 });
-
 </script>
 </body>
 </html>
