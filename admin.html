@@ -58,16 +58,30 @@
   #teamContainer { display:none; margin-top:10px; }
   @keyframes fadeIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
   
-  .team-card { background:var(--card); border:1px solid var(--line); border-radius:12px;
-               padding:20px; display:flex; flex-direction:column; gap:16px; margin-bottom:16px; }
+  /* List item */
+  .list-item { background:var(--card); border:1px solid var(--line); border-radius:12px;
+               padding:16px; display:flex; align-items:center; gap:16px; margin-bottom:12px;
+               cursor:pointer; transition:border-color 0.2s; }
+  .list-item:hover { border-color:var(--acc); }
+  .list-logo { width:50px; height:50px; border-radius:8px; object-fit:cover; background:#0a0e17; border:1px solid var(--line); }
+  .list-info h3 { margin:0 0 4px; font-size:1.1rem; }
+  .list-info p { margin:0; color:var(--acc); font-size:.8rem; font-weight:700; letter-spacing:1px; }
+  .list-arrow { margin-left:auto; color:var(--muted); font-size:1.2rem; }
+
+  /* Detail Card (Hidden by default) */
+  #detailCard { display:none; background:var(--card); border:1px solid var(--acc); border-radius:12px;
+                padding:20px; margin-bottom:16px; animation:fadeIn 0.3s ease; }
   
-  .card-top { display:flex; gap:16px; align-items:center; border-bottom:1px solid var(--line); padding-bottom:16px; }
+  .detail-header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:16px; }
+  .close-btn { background:none; border:none; color:var(--err); font-size:1.2rem; cursor:pointer; }
+  
+  .card-top { display:flex; gap:16px; align-items:center; }
   .logo { width:70px; height:70px; border-radius:10px; object-fit:cover; background:#0a0e17; border:1px solid var(--line); }
   .card-meta h2 { margin:0 0 4px; font-size:1.2rem; }
   .card-meta h4 { margin:0 0 4px; color:var(--acc); font-size:.85rem; letter-spacing:1px; }
   .card-meta p { margin:0; color:var(--muted); font-size:.85rem; }
 
-  .players { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+  .players { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; margin-top:16px; }
   .player { background:#0a0e17; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:.85rem; }
   .player .pn { color:var(--acc); font-weight:700; font-size:.75rem; letter-spacing:1px; margin-bottom:6px; }
   .player .ign { font-weight:600; font-size:.95rem; }
@@ -77,14 +91,11 @@
 
   .rm-btn { width:100%; padding:12px; background:rgba(255,77,94,.1); color:#ff8b96;
             border:1px solid var(--err); border-radius:8px; cursor:pointer;
-            font-weight:700; font-size:.9rem; margin-top:8px; transition:0.2s; letter-spacing:0.5px; }
+            font-weight:700; font-size:.9rem; margin-top:16px; transition:0.2s; letter-spacing:0.5px; }
   .rm-btn:hover:not(:disabled) { background:rgba(255,77,94,.2); }
   .rm-btn:disabled { opacity:.5; cursor:wait; }
 
   .empty { text-align:center; padding:40px 20px; color:var(--muted); font-size:1rem; }
-
-  /* Netlify Badge Hide */
-  div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
 </head>
 <body>
@@ -116,9 +127,14 @@
 
     <div id="teamContainer">
       <div class="search-wrap" id="searchWrap">
-        <input type="text" id="searchInput" class="search-input" placeholder="Search by team name, short name or player...">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by team name...">
       </div>
+      
+      <!-- List of teams -->
       <div id="list"></div>
+
+      <!-- Detail Card -->
+      <div id="detailCard"></div>
     </div>
   </div>
 
@@ -134,7 +150,7 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
-// ==== তোমার নতুন ফায়ারবেস কনফিগ ====
+// ==== তোমার ফায়ারবেস কনফিগ ====
 const firebaseConfig = {
   apiKey: "AIzaSyAUQNgtoXkYvFbGdeJ2FSngSabDW1Fbnxw",
   authDomain: "sayed-10d11.firebaseapp.com",
@@ -143,7 +159,7 @@ const firebaseConfig = {
   storageBucket: "sayed-10d11.firebasestorage.app",
   messagingSenderId: "502598539358",
   appId: "1:502598539358:web:8d8f691f6fd99f7bea3ccf",
-  measurementGId: "G-QRGK5F3J2L"
+  measurementId: "G-QRGK5F3J2L"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -207,7 +223,7 @@ async function loadTeams() {
     allTeams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
     count.textContent = allTeams.length;
-    renderFilteredTeams(); 
+    renderList(); 
   } catch (err) {
     console.error(err);
     count.textContent = '0';
@@ -215,19 +231,15 @@ async function loadTeams() {
   }
 }
 
-function renderFilteredTeams() {
+// ১. লিস্ট রেন্ডার করা (শুধু নাম ও ছোট লোগো)
+function renderList() {
   const list = document.getElementById('list');
   const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
 
   const filtered = allTeams.filter(t => {
     if (!searchTerm) return true;
-    const matchTeam = t.team_name.toLowerCase().includes(searchTerm) || 
-                      t.team_short.toLowerCase().includes(searchTerm);
-    const matchPlayer = (t.players || []).some(p => 
-      p.ign.toLowerCase().includes(searchTerm) || 
-      p.name.toLowerCase().includes(searchTerm)
-    );
-    return matchTeam || matchPlayer;
+    return t.team_name.toLowerCase().includes(searchTerm) || 
+           t.team_short.toLowerCase().includes(searchTerm);
   });
 
   if (!filtered.length) {
@@ -236,44 +248,78 @@ function renderFilteredTeams() {
   }
 
   list.innerHTML = filtered.map(t => `
-    <div class="team-card">
-      <div class="card-top">
-        <img class="logo" src="${escapeHtml(t.team_logo)}" alt="logo">
-        <div class="card-meta">
-          <h2>${escapeHtml(t.team_name)}</h2>
-          <h4>${escapeHtml(t.team_short)}</h4>
-          <p>${escapeHtml(t.team_mail)}</p>
-        </div>
+    <div class="list-item" data-id="${t.id}">
+      <img class="list-logo" src="${escapeHtml(t.team_logo)}" alt="logo">
+      <div class="list-info">
+        <h3>${escapeHtml(t.team_name)}</h3>
+        <p>${escapeHtml(t.team_short)}</p>
       </div>
-      <div class="players">
-        ${(t.players || []).map((p, i) => `
-          <div class="player">
-            <div class="pn">PLAYER ${i + 1}</div>
-            <div class="ign">${escapeHtml(p.ign)}</div>
-            <div class="uid">UID: ${escapeHtml(p.uid)} | Name: ${escapeHtml(p.name)}</div>
-            <span class="role">${escapeHtml(p.role)}</span>
-          </div>
-        `).join('')}
-      </div>
-      <button class="rm-btn" data-id="${t.id}"
-              data-short="${escapeHtml(t.team_short)}">REMOVE TEAM</button>
+      <div class="list-arrow">➔</div>
     </div>
   `).join('');
 
-  list.querySelectorAll('.rm-btn').forEach(btn => {
-    btn.addEventListener('click', () => removeTeam(btn));
+  list.querySelectorAll('.list-item').forEach(item => {
+    item.addEventListener('click', () => showDetail(item.dataset.id));
   });
 }
 
-async function removeTeam(btn) {
-  const id     = btn.dataset.id;
-  const short  = btn.dataset.short;
-  if (!confirm(`Remove team "${short}"? This cannot be undone.`)) return;
+// ২. টিমের ডিটেইলস দেখানো (নামের ওপর ক্লিক করলে)
+function showDetail(id) {
+  const team = allTeams.find(t => t.id === id);
+  if (!team) return;
 
+  const card = document.getElementById('detailCard');
+  
+  card.innerHTML = `
+    <div class="detail-header">
+      <div class="card-top">
+        <img class="logo" src="${escapeHtml(team.team_logo)}" alt="logo">
+        <div class="card-meta">
+          <h2>${escapeHtml(team.team_name)}</h2>
+          <h4>${escapeHtml(team.team_short)}</h4>
+          <p>${escapeHtml(team.team_mail)}</p>
+        </div>
+      </div>
+      <button class="close-btn" id="closeDetail">✕</button>
+    </div>
+
+    <div class="players">
+      ${(team.players || []).map((p, i) => `
+        <div class="player">
+          <div class="pn">PLAYER ${i + 1}</div>
+          <div class="ign">${escapeHtml(p.ign)}</div>
+          <div class="uid">UID: ${escapeHtml(p.uid)} | Name: ${escapeHtml(p.name)}</div>
+          <span class="role">${escapeHtml(p.role)}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <button class="rm-btn" id="removeTeamBtn">REMOVE TEAM</button>
+  `;
+
+  card.style.display = 'block';
+  window.scrollTo({ top: card.offsetTop, behavior: 'smooth' });
+
+  document.getElementById('closeDetail').addEventListener('click', () => {
+    card.style.display = 'none';
+  });
+
+  document.getElementById('removeTeamBtn').addEventListener('click', () => {
+    removeTeam(team);
+  });
+}
+
+// ৩. টিম রিমুভ করা
+async function removeTeam(team) {
+  if (!confirm(`Remove team "${team.team_short}"? This cannot be undone.`)) return;
+
+  const btn = document.getElementById('removeTeamBtn');
   btn.disabled = true;
   btn.textContent = 'REMOVING...';
+  
   try {
-    await deleteDoc(doc(db, 'teams', id));
+    await deleteDoc(doc(db, 'teams', team.id));
+    document.getElementById('detailCard').style.display = 'none';
     await loadTeams(); 
   } catch (err) {
     console.error(err);
@@ -283,8 +329,10 @@ async function removeTeam(btn) {
   }
 }
 
-document.getElementById('searchInput').addEventListener('input', renderFilteredTeams);
+// ৪. সার্চ ইভেন্ট
+document.getElementById('searchInput').addEventListener('input', renderList);
 
+// ৫. ভিউ টগল (TEAM VIEW / HIDE VIEW)
 document.getElementById('viewBtn').addEventListener('click', (e) => {
   const container = document.getElementById('teamContainer');
   const searchWrap = document.getElementById('searchWrap');
