@@ -5,17 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin — Tournament Dashboard</title>
+<!-- OCR লাইব্রেরি -->
+<script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
 <style>
   :root { 
-    --bg:#06080e; 
-    --card:#0d131f; 
-    --line:#1f2a3a; 
-    --txt:#e6edf3;
-    --muted:#7d8da3; 
-    --acc:#00d4ff; 
-    --acc-glow:rgba(0,212,255,0.2);
-    --err:#ff4d5e; 
-    --ok:#00e07a; 
+    --bg:#06080e; --card:#0d131f; --line:#1f2a3a; --txt:#e6edf3;
+    --muted:#7d8da3; --acc:#00d4ff; --acc-glow:rgba(0,212,255,0.2);
+    --err:#ff4d5e; --ok:#00e07a; 
   }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Segoe UI',system-ui,sans-serif;
@@ -58,7 +54,6 @@
   .btn-primary { padding:16px; background:linear-gradient(90deg,#00d4ff,#00e07a); color:#05121a; border:none; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; width:100%; margin-top:10px; letter-spacing:1px; transition:0.3s;}
   .btn-primary:disabled { opacity:0.5; cursor:not-allowed;}
   
-  /* Group Card View */
   .group-card { background:#06080e; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; border-left:4px solid var(--acc); cursor:pointer; transition:0.2s; position:relative;}
   .group-card:hover { border-color:var(--acc); box-shadow:0 0 10px var(--acc-glow);}
   .group-card h3 { margin:0 0 12px; color:var(--acc); font-size:1.2rem; font-weight:800; padding-right:70px;}
@@ -77,8 +72,7 @@
   .team-info h4 { margin:0; font-size:1rem; }
   .team-info .tshort { color:var(--acc); font-size:.8rem; font-weight:700; }
   .dq-badge { background:var(--err); color:#fff; padding:2px 8px; border-radius:4px; font-size:.7rem; font-weight:bold; margin-left:8px;}
-  
-  /* Modals */
+
   .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; padding:20px; }
   .modal-content { background:var(--card); padding:24px; border-radius:12px; width:100%; max-width:400px; border:1px solid var(--line); position:relative; max-height:90vh; overflow-y:auto;}
   .modal-actions { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
@@ -87,11 +81,22 @@
   .btn-cancel { padding:12px; background:transparent; color:var(--muted); border:none; cursor:pointer;}
   .close-modal-btn { position:absolute; top:15px; right:15px; background:none; border:none; color:var(--err); font-size:1.2rem; cursor:pointer;}
 
-  /* Result Table Inputs */
   .result-input-row { display:flex; justify-content:space-between; align-items:center; background:#06080e; padding:10px; border:1px solid var(--line); border-radius:8px; margin-bottom:10px; gap:10px;}
   .result-input-row img { width:30px; height:30px; border-radius:4px; object-fit:cover;}
   .result-input-row span { font-weight:700; font-size:.85rem; flex:1; }
   .result-input-row input { width:45px; padding:6px; text-align:center; background:#0a0e17; color:var(--txt); border:1px solid #333; border-radius:4px; font-size:.85rem;}
+  
+  /* Auto Calculated PTS field styling */
+  .result-input-row input.auto-pts { background:transparent; border:none; color:var(--acc); font-weight:bold; font-size:1rem; width:35px; outline:none;}
+
+  .upload-box { border: 2px dashed var(--line); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; margin-bottom: 20px;}
+  .upload-box:hover { border-color: var(--acc); background: rgba(0,212,255,0.05);}
+  .upload-box input[type="file"] { display: none;}
+  .upload-box label { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); font-weight: 600;}
+  .upload-box label span { font-size: 2rem;}
+  .ocr-loader { display: none; text-align: center; margin-bottom: 20px; color: var(--acc); font-weight: bold; }
+  .ocr-loader .spinner { width: 30px; height: 30px; border: 4px solid rgba(0,212,255,0.3); border-top-color: var(--acc); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px;}
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
@@ -197,8 +202,23 @@
         <label>Select Group</label>
         <select id="resultGroupSelect" onchange="loadResultInputs()"><option value="">-- Select a group --</option></select>
       </div>
+      
+      <div class="upload-box">
+        <label for="screshotUpload">
+          <span>📸</span>
+          <div>Click to Upload Screenshot</div>
+          <div style="font-size:.7rem; color:#666; margin-top:5px;">Upload match screenshot to auto-fill data</div>
+        </label>
+        <input type="file" id="screshotUpload" accept="image/*" onchange="processScreenshot(this)">
+      </div>
+
+      <div class="ocr-loader" id="ocrLoader">
+        <div class="spinner"></div>
+        <div id="ocrStatusText">Scanning screenshot...</div>
+      </div>
+
       <div id="resultInputsContainer" style="display:none;">
-        <p style="font-size:.8rem; color:var(--muted); margin-bottom:10px;">Enter: PLC (Placement), ELIMS, PTS (Points)</p>
+        <p style="font-size:.8rem; color:var(--muted); margin-bottom:10px;">Enter: PLC (Placement), ELIMS. PTS will auto-calculate.</p>
         <div id="resultInputsList"></div>
         <button class="btn-primary" id="saveResultBtn" style="margin-top:20px;">SAVE RESULTS</button>
       </div>
@@ -270,6 +290,9 @@ const auth = getAuth(app);
 let allTeams = []; 
 let allGroups = [];
 let currentSelectedTeam = null;
+
+// পয়েন্ট সিস্টেম
+const PLACEMENT_POINTS = [0, 12, 9, 8, 7, 6, 5, 4, 3, 2, 1]; // Index 0 = 0, Index 1 = 12...
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -419,7 +442,6 @@ async function loadExistingGroups() {
     </div>
   `).join('');
 
-  // Attach Delete Event
   listDiv.querySelectorAll('.del-group-btn').forEach(btn => {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation(); 
@@ -544,17 +566,113 @@ window.loadResultInputs = function() {
   if (!group) return;
 
   list.innerHTML = group.teams.map(t => {
-    const saved = (group.results || []).find(r => r.teamId === t.id) || { plc: 0, elims: 0, pts: 0 };
+    const saved = (group.results || []).find(r => r.teamId === t.id) || { plc: 0, elims: 0 };
+    
+    // Calculate initial points
+    const pPoints = (saved.plc > 0 && saved.plc <= 10) ? PLACEMENT_POINTS[saved.plc] : 0;
+    const totalPts = pPoints + saved.elims;
+
     return `
       <div class="result-input-row" id="res-row-${t.id}">
         <img src="${escapeHtml(t.logo)}">
         <span>${escapeHtml(t.short)}</span>
-        <input type="number" placeholder="PLC" value="${saved.plc}" id="res-plc-${t.id}" title="Placement">
-        <input type="number" placeholder="ELIMS" value="${saved.elims}" id="res-e-${t.id}" title="Elims">
-        <input type="number" placeholder="PTS" value="${saved.pts}" id="res-p-${t.id}" title="Points">
+        <input type="number" placeholder="PLC" value="${saved.plc}" id="res-plc-${t.id}" oninput="calcRowPts('${t.id}')" title="Placement">
+        <input type="number" placeholder="ELIMS" value="${saved.elims}" id="res-e-${t.id}" oninput="calcRowPts('${t.id}')" title="Elims">
+        <input type="text" value="${totalPts}" id="res-p-${t.id}" class="auto-pts" readonly title="Points">
       </div>
     `;
   }).join('');
+}
+
+window.calcRowPts = function(teamId) {
+  const plcInput = document.getElementById(`res-plc-${teamId}`);
+  const elimsInput = document.getElementById(`res-e-${teamId}`);
+  const ptsInput = document.getElementById(`res-p-${teamId}`);
+  
+  const plc = parseInt(plcInput.value) || 0;
+  const elims = parseInt(elimsInput.value) || 0;
+  
+  const pPoints = (plc > 0 && plc <= 10) ? PLACEMENT_POINTS[plc] : 0;
+  ptsInput.value = pPoints + elims;
+}
+
+window.processScreenshot = async function(input) {
+  if (!input.files || input.files.length === 0) return;
+  const file = input.files[0];
+  
+  const loader = document.getElementById('ocrLoader');
+  const statusText = document.getElementById('ocrStatusText');
+  loader.style.display = 'block';
+  statusText.textContent = 'Scanning screenshot... (This may take a moment)';
+
+  try {
+    const worker = await Tesseract.createWorker('eng');
+    const ret = await worker.recognize(file);
+    const text = ret.data.text;
+    await worker.terminate();
+
+    console.log("OCR Raw Text:", text);
+    statusText.textContent = 'Analyzing data...';
+
+    const lines = text.split('\n');
+    const groupId = document.getElementById('resultGroupSelect').value;
+    if (!groupId) return alert('Please select a group first!');
+    
+    const group = allGroups.find(g => g.id === groupId);
+    
+    // Fetch full player data for teams in group to match IGNs
+    for (let t of group.teams) {
+      const docSnap = await getDoc(doc(db, 'teams', t.id));
+      if(docSnap.exists()){
+        const teamData = docSnap.data();
+        const players = teamData.players || [];
+        
+        let totalElims = 0;
+        let foundAny = false;
+
+        players.forEach(p => {
+          if(!p.ign) return;
+          // Remove special characters for better fuzzy matching
+          const cleanIgn = p.ign.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+          if(cleanIgn.length < 3) return; // Skip too short names
+
+          // Find a line in OCR that roughly contains this IGN
+          const matchedLine = lines.find(l => {
+             const cleanLine = l.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+             return cleanLine.includes(cleanIgn);
+          });
+
+          if(matchedLine) {
+            foundAny = true;
+            // Extract eliminations (numbers) from that line
+            const numbers = matchedLine.match(/\d+/g);
+            if(numbers) {
+               // Usually eliminations are the last number on the line
+               const elim = parseInt(numbers[numbers.length - 1]);
+               if(!isNaN(elim)) totalElims += elim;
+            }
+          }
+        });
+
+        // If we found at least one player, auto-fill elims and calculate pts
+        if (foundAny) {
+          const eInput = document.getElementById(`res-e-${t.id}`);
+          if(eInput) {
+            eInput.value = totalElims;
+            calcRowPts(t.id); // Recalculate points
+          }
+        }
+      }
+    }
+
+    alert('Screenshot scanned! Player names matched and Elims auto-filled. Please verify and manually add Placement (PLC).');
+    loader.style.display = 'none';
+
+  } catch (err) {
+    console.error(err);
+    alert('Error scanning image: ' + err.message);
+    loader.style.display = 'none';
+  }
 }
 
 document.getElementById('saveResultBtn').addEventListener('click', async () => {
@@ -565,12 +683,14 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
   if (!group) return;
 
   const newResults = group.teams.map(t => {
-    return {
-      teamId: t.id,
-      plc: parseInt(document.getElementById(`res-plc-${t.id}`).value) || 0,
-      elims: parseInt(document.getElementById(`res-e-${t.id}`).value) || 0,
-      pts: parseInt(document.getElementById(`res-p-${t.id}`).value) || 0
-    };
+    const plc = parseInt(document.getElementById(`res-plc-${t.id}`).value) || 0;
+    const elims = parseInt(document.getElementById(`res-e-${t.id}`).value) || 0;
+    
+    // Auto-calculate points before saving
+    const pPoints = (plc > 0 && plc <= 10) ? PLACEMENT_POINTS[plc] : 0;
+    const pts = pPoints + elims;
+
+    return { teamId: t.id, plc, elims, pts };
   });
 
   try {
