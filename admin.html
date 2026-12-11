@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin — Tournament Dashboard</title>
-<!-- OCR লাইব্রেরি -->
 <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
 <style>
   :root { 
@@ -72,11 +71,13 @@
   .team-info h4 { margin:0; font-size:1rem; }
   .team-info .tshort { color:var(--acc); font-size:.8rem; font-weight:700; }
   .dq-badge { background:var(--err); color:#fff; padding:2px 8px; border-radius:4px; font-size:.7rem; font-weight:bold; margin-left:8px;}
+  .qualify-badge { background:var(--ok); color:#000; padding:2px 8px; border-radius:4px; font-size:.7rem; font-weight:bold; margin-left:8px;}
 
   .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; padding:20px; }
   .modal-content { background:var(--card); padding:24px; border-radius:12px; width:100%; max-width:400px; border:1px solid var(--line); position:relative; max-height:90vh; overflow-y:auto;}
   .modal-actions { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
   .btn-dq { padding:12px; background:rgba(255,77,94,0.1); color:var(--err); border:1px solid var(--err); border-radius:8px; font-weight:bold; cursor:pointer;}
+  .btn-qualify { padding:12px; background:rgba(0,224,122,0.1); color:var(--ok); border:1px solid var(--ok); border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-rm { padding:12px; background:#333; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-cancel { padding:12px; background:transparent; color:var(--muted); border:none; cursor:pointer;}
   .close-modal-btn { position:absolute; top:15px; right:15px; background:none; border:none; color:var(--err); font-size:1.2rem; cursor:pointer;}
@@ -96,7 +97,6 @@
   .ocr-loader .spinner { width: 30px; height: 30px; border: 4px solid rgba(0,212,255,0.3); border-top-color: var(--acc); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px;}
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Saved Results Section */
   .saved-results-section { margin-top: 30px; border-top: 2px dashed var(--line); padding-top: 20px;}
   .saved-results-section h3 { color: var(--acc); font-size: 1.2rem; margin-bottom: 15px;}
   .res-view-card { background: #06080e; border: 1px solid var(--line); border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
@@ -151,9 +151,10 @@
 
     <div id="area-group" class="content-area">
       <h2>Create New Group</h2>
+      <p style="font-size:.8rem; color:var(--muted); margin-bottom:15px;">Only Qualifed and New Teams will be added automatically.</p>
       <div class="form-group">
         <label>Group Name</label>
-        <input type="text" id="groupNameInput" placeholder="e.g. Group A" maxlength="20">
+        <input type="text" id="groupNameInput" placeholder="e.g. Group B (Next Round)" maxlength="20">
       </div>
       <button class="btn-primary" id="createGroupBtn">CREATE GROUP</button>
     </div>
@@ -258,6 +259,7 @@
     </div>
     <div class="modal-actions">
       <button class="btn-view" id="viewTeamDetailsBtn" style="padding:12px; background:rgba(0,212,255,0.1); color:var(--acc); border:1px solid var(--acc); border-radius:8px; font-weight:bold; cursor:pointer;">VIEW TEAM DETAILS</button>
+      <button class="btn-qualify" id="qualifyBtn">✅ QUALIFY FOR NEXT ROUND</button>
       <button class="btn-dq" id="confirmDqBtn">DISQUALIFY TEAM</button>
       <button class="btn-rm" id="removeTeamBtn">REMOVE ENTIRELY</button>
       <button class="btn-cancel" id="closeModalBtn">CANCEL</button>
@@ -370,7 +372,11 @@ function renderTeamsForAdmin() {
       <div class="team-info">
         <img src="${escapeHtml(t.team_logo)}">
         <div>
-          <h4>${escapeHtml(t.team_name)} ${t.isDisqualified ? '<span class="dq-badge">DISQUALIFIED</span>' : ''}</h4>
+          <h4>
+            ${escapeHtml(t.team_name)} 
+            ${t.isDisqualified ? '<span class="dq-badge">DQ</span>' : ''}
+            ${t.isQualified ? '<span class="qualify-badge">✅ QUALIFIED</span>' : ''}
+          </h4>
           <div class="tshort">${escapeHtml(t.team_short)}</div>
         </div>
       </div>
@@ -391,6 +397,8 @@ window.openTeamModal = function(teamId) {
   };
 
   const dqBtn = document.getElementById('confirmDqBtn');
+  const qBtn = document.getElementById('qualifyBtn');
+
   if(team.isDisqualified) {
     dqBtn.textContent = 'CANCEL DISQUALIFICATION';
     dqBtn.style.color = '#00e07a'; dqBtn.style.borderColor = '#00e07a';
@@ -398,10 +406,30 @@ window.openTeamModal = function(teamId) {
     dqBtn.textContent = 'DISQUALIFY TEAM';
     dqBtn.style.color = 'var(--err)'; dqBtn.style.borderColor = 'var(--err)';
   }
+
+  if(team.isQualified) {
+    qBtn.textContent = '❌ REVERSE QUALIFICATION (Eliminate)';
+    qBtn.style.color = 'var(--err)'; qBtn.style.borderColor = 'var(--err)';
+    qBtn.style.background = 'rgba(255,77,94,0.1)';
+  } else {
+    qBtn.textContent = '✅ QUALIFY FOR NEXT ROUND';
+    qBtn.style.color = 'var(--ok)'; qBtn.style.borderColor = 'var(--ok)';
+    qBtn.style.background = 'rgba(0,224,122,0.1)';
+  }
+
   document.getElementById('teamModal').style.display = 'flex';
 }
 
 document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('teamModal').style.display = 'none');
+
+document.getElementById('qualifyBtn').addEventListener('click', async () => {
+  if(!currentSelectedTeam) return;
+  try {
+    await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isQualified: !currentSelectedTeam.isQualified });
+    document.getElementById('teamModal').style.display = 'none';
+    await loadInitialData();
+  } catch (e) { alert('Error: ' + e.message); }
+});
 
 document.getElementById('confirmDqBtn').addEventListener('click', async () => {
   if(!currentSelectedTeam) return;
@@ -431,8 +459,10 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
 
   const assignedTeamIds = new Set();
   allGroups.forEach(g => { if(g.teams) g.teams.forEach(t => assignedTeamIds.add(t.id)); });
-  const availableTeams = allTeams.filter(t => !assignedTeamIds.has(t.id) && !t.isDisqualified);
-  if (availableTeams.length === 0) return alert('All teams assigned or DQed!');
+  
+  const availableTeams = allTeams.filter(t => !assignedTeamIds.has(t.id) && !t.isDisqualified && t.isQualified);
+  
+  if (availableTeams.length === 0) return alert('No qualified teams available to create a new group!');
 
   const teamsToAdd = availableTeams.slice(0, 12).map(t => ({ id: t.id, name: t.team_name, short: t.team_short, mail: t.team_mail, logo: t.team_logo }));
 
@@ -640,7 +670,6 @@ window.processScreenshot = async function(input) {
     
     const group = allGroups.find(g => g.id === groupId);
     
-    // Fetch full player data for teams in group to match IGNs
     for (let t of group.teams) {
       const docSnap = await getDoc(doc(db, 'teams', t.id));
       if(docSnap.exists()){
@@ -713,7 +742,6 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
   } catch (e) { alert('Error: ' + e.message); }
 });
 
-// Saved Results View Logic
 function renderSavedResults() {
   const container = document.getElementById('savedResultsList');
   container.innerHTML = '';
@@ -726,9 +754,7 @@ function renderSavedResults() {
   }
 
   groupsWithResults.forEach(g => {
-    const cardId = `view-res-${g.id}`;
     const tableId = `table-res-${g.id}`;
-
     const sortedResults = [...g.results].sort((a, b) => b.pts - a.pts);
 
     const rows = sortedResults.map((r, idx) => {
@@ -770,11 +796,7 @@ function renderSavedResults() {
 
 window.toggleResultTable = function(id) {
   const el = document.getElementById(id);
-  if (el.style.display === 'block') {
-    el.style.display = 'none';
-  } else {
-    el.style.display = 'block';
-  }
+  if (el.style.display === 'block') { el.style.display = 'none'; } else { el.style.display = 'block'; }
 }
 
 window.editResult = function(groupId) {
