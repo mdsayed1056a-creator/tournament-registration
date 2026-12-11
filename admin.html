@@ -85,8 +85,6 @@
   .result-input-row img { width:30px; height:30px; border-radius:4px; object-fit:cover;}
   .result-input-row span { font-weight:700; font-size:.85rem; flex:1; }
   .result-input-row input { width:45px; padding:6px; text-align:center; background:#0a0e17; color:var(--txt); border:1px solid #333; border-radius:4px; font-size:.85rem;}
-  
-  /* Auto Calculated PTS field styling */
   .result-input-row input.auto-pts { background:transparent; border:none; color:var(--acc); font-weight:bold; font-size:1rem; width:35px; outline:none;}
 
   .upload-box { border: 2px dashed var(--line); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; margin-bottom: 20px;}
@@ -97,6 +95,19 @@
   .ocr-loader { display: none; text-align: center; margin-bottom: 20px; color: var(--acc); font-weight: bold; }
   .ocr-loader .spinner { width: 30px; height: 30px; border: 4px solid rgba(0,212,255,0.3); border-top-color: var(--acc); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px;}
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Saved Results Section */
+  .saved-results-section { margin-top: 30px; border-top: 2px dashed var(--line); padding-top: 20px;}
+  .saved-results-section h3 { color: var(--acc); font-size: 1.2rem; margin-bottom: 15px;}
+  .res-view-card { background: #06080e; border: 1px solid var(--line); border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+  .res-view-card h4 { margin: 0; color: var(--txt); font-size: 1.1rem;}
+  .res-view-card button { padding: 6px 12px; background: rgba(0,212,255,0.1); color: var(--acc); border: 1px solid var(--acc); border-radius: 6px; cursor: pointer; font-weight: bold;}
+  .res-table-view { display: none; margin-top: 15px; background: #111; border-radius: 8px; padding: 15px; animation: fadeIn 0.3s;}
+  .res-table-view table { width: 100%; border-collapse: collapse; }
+  .res-table-view th { text-align: left; color: var(--muted); font-size: .8rem; padding-bottom: 8px;}
+  .res-table-view td { padding: 8px 0; border-bottom: 1px solid #222; font-family: 'Oswald';}
+  .res-table-view td:first-child { color: var(--acc); font-weight: bold;}
+  .res-table-view td:last-child { text-align: right;}
 
   div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
@@ -222,6 +233,12 @@
         <div id="resultInputsList"></div>
         <button class="btn-primary" id="saveResultBtn" style="margin-top:20px;">SAVE RESULTS</button>
       </div>
+
+      <!-- Saved Results Section -->
+      <div class="saved-results-section">
+        <h3>Saved Results</h3>
+        <div id="savedResultsList"></div>
+      </div>
     </div>
 
   </div>
@@ -291,8 +308,7 @@ let allTeams = [];
 let allGroups = [];
 let currentSelectedTeam = null;
 
-// পয়েন্ট সিস্টেম
-const PLACEMENT_POINTS = [0, 12, 9, 8, 7, 6, 5, 4, 3, 2, 1]; // Index 0 = 0, Index 1 = 12...
+const PLACEMENT_POINTS = [0, 12, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -460,6 +476,7 @@ async function loadExistingGroups() {
   });
 
   populateGroupDropdowns(allGroups);
+  renderSavedResults();
 }
 
 window.viewGroupDetails = function(groupId) {
@@ -567,8 +584,6 @@ window.loadResultInputs = function() {
 
   list.innerHTML = group.teams.map(t => {
     const saved = (group.results || []).find(r => r.teamId === t.id) || { plc: 0, elims: 0 };
-    
-    // Calculate initial points
     const pPoints = (saved.plc > 0 && saved.plc <= 10) ? PLACEMENT_POINTS[saved.plc] : 0;
     const totalPts = pPoints + saved.elims;
 
@@ -632,11 +647,9 @@ window.processScreenshot = async function(input) {
 
         players.forEach(p => {
           if(!p.ign) return;
-          // Remove special characters for better fuzzy matching
           const cleanIgn = p.ign.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-          if(cleanIgn.length < 3) return; // Skip too short names
+          if(cleanIgn.length < 3) return;
 
-          // Find a line in OCR that roughly contains this IGN
           const matchedLine = lines.find(l => {
              const cleanLine = l.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
              return cleanLine.includes(cleanIgn);
@@ -644,22 +657,19 @@ window.processScreenshot = async function(input) {
 
           if(matchedLine) {
             foundAny = true;
-            // Extract eliminations (numbers) from that line
             const numbers = matchedLine.match(/\d+/g);
             if(numbers) {
-               // Usually eliminations are the last number on the line
                const elim = parseInt(numbers[numbers.length - 1]);
                if(!isNaN(elim)) totalElims += elim;
             }
           }
         });
 
-        // If we found at least one player, auto-fill elims and calculate pts
         if (foundAny) {
           const eInput = document.getElementById(`res-e-${t.id}`);
           if(eInput) {
             eInput.value = totalElims;
-            calcRowPts(t.id); // Recalculate points
+            calcRowPts(t.id); 
           }
         }
       }
@@ -685,8 +695,6 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
   const newResults = group.teams.map(t => {
     const plc = parseInt(document.getElementById(`res-plc-${t.id}`).value) || 0;
     const elims = parseInt(document.getElementById(`res-e-${t.id}`).value) || 0;
-    
-    // Auto-calculate points before saving
     const pPoints = (plc > 0 && plc <= 10) ? PLACEMENT_POINTS[plc] : 0;
     const pts = pPoints + elims;
 
@@ -699,6 +707,77 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
     await loadExistingGroups();
   } catch (e) { alert('Error: ' + e.message); }
 });
+
+// Saved Results View Logic
+function renderSavedResults() {
+  const container = document.getElementById('savedResultsList');
+  container.innerHTML = '';
+
+  const groupsWithResults = allGroups.filter(g => g.results && g.results.length > 0 && g.results.some(r => r.pts > 0 || r.elims > 0));
+
+  if (groupsWithResults.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted); font-size:.9rem;">No results added yet.</p>';
+    return;
+  }
+
+  groupsWithResults.forEach(g => {
+    const cardId = `view-res-${g.id}`;
+    const tableId = `table-res-${g.id}`;
+
+    // Sort results by pts descending
+    const sortedResults = [...g.results].sort((a, b) => b.pts - a.pts);
+
+    const rows = sortedResults.map((r, idx) => {
+      const teamInfo = g.teams.find(t => t.id === r.teamId);
+      if(!teamInfo) return '';
+      return `
+        <tr>
+          <td>#${idx+1} ${escapeHtml(teamInfo.short)}</td>
+          <td style="text-align:center;">${r.plc}</td>
+          <td style="text-align:center;">${r.elims}</td>
+          <td style="color:var(--acc); font-weight:bold;">${r.pts}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div class="res-view-card" onclick="toggleResultTable('${tableId}')">
+        <h4>${escapeHtml(g.groupName)}</h4>
+        <button onclick="event.stopPropagation(); editResult('${g.id}')">EDIT</button>
+      </div>
+      <div id="${tableId}" class="res-table-view">
+        <table>
+          <thead>
+            <tr>
+              <th>TEAM</th>
+              <th style="text-align:center;">PLC</th>
+              <th style="text-align:center;">ELIMS</th>
+              <th style="text-align:right;">PTS</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+window.toggleResultTable = function(id) {
+  const el = document.getElementById(id);
+  if (el.style.display === 'block') {
+    el.style.display = 'none';
+  } else {
+    el.style.display = 'block';
+  }
+}
+
+window.editResult = function(groupId) {
+  document.getElementById('resultGroupSelect').value = groupId;
+  loadResultInputs();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 </script>
 </body>
 </html>
