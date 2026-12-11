@@ -90,56 +90,31 @@
   .p-uid { text-align: right; font-family: 'Oswald', sans-serif; font-size: 1rem; }
   .empty-msg { text-align: center; padding: 40px; color: #888; font-size: 1.2rem; }
 
-  /* ===== RESULT TABLE DESIGN (Exact Match) ===== */
-  .result-section { display: block; margin: 0 15px 30px; background: var(--paper); border-radius: 8px; padding: 20px 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow-x: auto; }
-  .result-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 15px; padding: 0 5px;}
-  .result-header h2 { font-family: 'Oswald'; font-size: 1.4rem; color: #111; margin:0;}
-  .latest-badge { background: var(--accent); color: #000; padding: 2px 8px; font-size: .7rem; font-weight: 800; border-radius: 2px;}
+  /* ===== NEW RESULT TABLE DESIGN ===== */
+  .result-section { display: block; margin: 0 15px 30px; background: #111; border-radius: 8px; padding: 20px 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; border: 1px solid #333; }
+  .result-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px;}
+  .result-header h2 { font-family: 'Oswald'; font-size: 1.4rem; color: var(--accent); margin:0;}
+  .latest-badge { background: var(--red); color: #fff; padding: 2px 8px; font-size: .7rem; font-weight: 800; border-radius: 2px;}
   
-  .res-table { width: 100%; border-collapse: collapse; min-width: 300px;}
-  .res-table th { font-size: .75rem; color: #000; text-transform: uppercase; text-align: center; padding-bottom: 10px; font-weight: 800; font-family:'Oswald';}
+  .res-table { width: 100%; border-collapse: collapse; }
+  .res-table th { font-size: .8rem; color: #888; text-transform: uppercase; text-align: center; padding-bottom: 12px; font-weight: 700;}
   .res-table th:nth-child(2) { text-align: left; padding-left: 10px;}
   .res-table th:nth-child(3), .res-table th:nth-child(4), .res-table th:nth-child(5) { width: 15%; }
   
-  .res-row { border-bottom: 1px solid #ccc; }
-  .res-row td { padding: 6px 0; font-family: 'Oswald'; font-size: 1.15rem; text-align: center; font-weight: 700; color: #111;}
-  .res-row td:nth-child(2) { text-align: left; padding-left: 5px; }
+  .res-row { border-bottom: 1px solid #222; }
+  .res-row td { padding: 12px 0; font-family: 'Oswald'; font-size: 1.2rem; text-align: center; font-weight: 600; color: #fff;}
+  .res-row td:nth-child(2) { text-align: left; padding-left: 10px; color: var(--acc);}
   
-  /* The Rank Box (Black Square) */
-  .rank-box { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; background: #111; color: #fff; font-size: 1rem; font-weight: bold; border-radius: 2px; margin: 0 auto;}
+  .rank-box { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: #222; color: #fff; font-size: 1.1rem; font-weight: bold; border-radius: 4px; margin: 0 auto;}
   .rank-box.top3 { background: var(--accent); color: #000;}
   
-  /* The Slanted Team Name Box */
-  .team-name-wrapper { display: flex; align-items: center; gap: 8px;}
-  .team-short-text { font-size: .7rem; color: var(--red); font-weight: 800; text-transform: uppercase; width: 25px;}
+  .team-name-badge { font-weight: 700; font-size: 1.1rem; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;}
   
-  .team-black-box { 
-    background: #111; color: #fff; 
-    padding: 6px 12px; 
-    transform: skewX(-15deg); 
-    border-left: 3px solid var(--accent);
-    flex: 1; 
-    overflow: hidden;
-    box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
-  }
-  .team-black-box-inner {
-    transform: skewX(15deg); /* Counter-skew to keep text straight */
-    display: block;
-    font-weight: 700; 
-    font-size: 0.95rem; 
-    letter-spacing: .5px; 
-    white-space: nowrap; 
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-  }
-  
-  .res-row.dq-row { background: rgba(230, 41, 52, 0.1); border: 1px solid rgba(230, 41, 52, 0.3); }
+  .res-row.dq-row { background: rgba(230, 41, 52, 0.05); }
   .res-row.dq-row td { color: var(--red); }
-  .res-row.dq-row .team-black-box { border-left-color: var(--red); }
-  
-  .dq-tag { background: var(--red); color: #fff; padding: 1px 6px; font-size: .6rem; border-radius: 2px; margin-left: 5px; transform: skewX(15deg); display: inline-block;}
-  .dq-reason-box { background: rgba(230, 41, 52, 0.15); padding: 8px; border-radius: 4px; font-size: .8rem; color: var(--red); font-weight: 600; margin-top: 4px; line-height: 1.4; margin-left: 30px;}
-  .dq-reason-box span { display: block; font-size: .75rem; color: #333; font-weight: 400; margin-top: 2px;}
+  .dq-tag { background: var(--red); color: #fff; padding: 1px 6px; font-size: .6rem; border-radius: 2px; margin-left: 5px; vertical-align: middle;}
+  .dq-reason-box { background: rgba(230, 41, 52, 0.1); padding: 10px; border-radius: 4px; font-size: .85rem; color: #ff8b96; font-weight: 600; margin-bottom: 10px; border-left: 2px solid var(--red);}
+  .dq-reason-box span { display: block; font-size: .75rem; color: #888; font-weight: 400; margin-top: 4px;}
 
   @media(max-width: 400px) {
     .logo-grid { grid-template-columns: repeat(3, 1fr); }
@@ -147,7 +122,7 @@
     .match-main-info .time-box h2 { font-size: 1.6rem; }
     .round-label { font-size: 1.2rem; padding: 6px 12px; }
     .round-info-box .group-tag { font-size: .9rem; padding: 6px 10px;}
-    .team-black-box-inner { font-size: .85rem; }
+    .team-name-badge { max-width: 110px; font-size: 1rem; }
   }
 </style>
 </head>
@@ -390,6 +365,7 @@ async function loadTournamentData(userEmail) {
         const teamInfo = g.teams.find(t => t.id === r.teamId);
         if(!teamInfo) return '';
         const rank = idx + 1;
+        
         // Safe fallback to 0 to prevent undefined
         const plc = (r.plc !== undefined && r.plc !== null) ? r.plc : 0;
         const elims = (r.elims !== undefined && r.elims !== null) ? r.elims : 0;
@@ -399,16 +375,11 @@ async function loadTournamentData(userEmail) {
           <tr class="res-row">
             <td><div class="rank-box ${rank <= 3 ? 'top3' : ''}">${rank}</div></td>
             <td>
-              <div class="team-name-wrapper">
-                <div class="team-short-text">${escapeHtml(teamInfo.short)}</div>
-                <div class="team-black-box">
-                  <span class="team-black-box-inner">${escapeHtml(teamInfo.name)}</span>
-                </div>
-              </div>
+              <div class="team-name-badge">${escapeHtml(teamInfo.short)}</div>
             </td>
             <td>${plc}</td>
             <td>${elims}</td>
-            <td>${pts}</td>
+            <td style="color:var(--accent);">${pts}</td>
           </tr>
         `;
       }).join('');
@@ -418,12 +389,7 @@ async function loadTournamentData(userEmail) {
           <tr class="res-row dq-row">
             <td><div class="rank-box" style="background:#e62934;">-</div></td>
             <td>
-              <div class="team-name-wrapper">
-                <div class="team-short-text">${escapeHtml(t.short)}</div>
-                <div class="team-black-box">
-                  <span class="team-black-box-inner">${escapeHtml(t.name)} <span class="dq-tag">DQ</span></span>
-                </div>
-              </div>
+              <div class="team-name-badge">${escapeHtml(t.short)} <span class="dq-tag">DQ</span></div>
             </td>
             <td>0</td>
             <td>0</td>
@@ -445,13 +411,12 @@ async function loadTournamentData(userEmail) {
           <div class="result-header">
             <h2>ROUND 1 <span class="latest-badge">RESULT</span></h2>
           </div>
-          <div style="margin-bottom:15px; font-family:'Oswald'; color:#333;">${g.groupName} · ${dateDisplay}</div>
           <table class="res-table">
             <thead>
               <tr>
                 <th style="width:30px;"></th>
-                <th>TEAMS</th>
-                <th style="color:#b8860b;">PLC</th>
+                <th>TEAM</th>
+                <th>PLC</th>
                 <th>ELIMS</th>
                 <th>PTS</th>
               </tr>
@@ -478,8 +443,8 @@ async function loadTournamentData(userEmail) {
         </div>
       </div>
 
-      ${matchCardHtml}
       ${resultHtml}
+      ${matchCardHtml}
 
       <div class="paper-section">
         <div class="group-header">
