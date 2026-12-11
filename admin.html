@@ -234,7 +234,6 @@
         <button class="btn-primary" id="saveResultBtn" style="margin-top:20px;">SAVE RESULTS</button>
       </div>
 
-      <!-- Saved Results Section -->
       <div class="saved-results-section">
         <h3>Saved Results</h3>
         <div id="savedResultsList"></div>
@@ -258,6 +257,7 @@
       </div>
     </div>
     <div class="modal-actions">
+      <button class="btn-view" id="viewTeamDetailsBtn" style="padding:12px; background:rgba(0,212,255,0.1); color:var(--acc); border:1px solid var(--acc); border-radius:8px; font-weight:bold; cursor:pointer;">VIEW TEAM DETAILS</button>
       <button class="btn-dq" id="confirmDqBtn">DISQUALIFY TEAM</button>
       <button class="btn-rm" id="removeTeamBtn">REMOVE ENTIRELY</button>
       <button class="btn-cancel" id="closeModalBtn">CANCEL</button>
@@ -385,6 +385,11 @@ window.openTeamModal = function(teamId) {
   document.getElementById('modalTeamName').textContent = team.team_name;
   document.getElementById('dqOptions').style.display = team.isDisqualified ? 'none' : 'block';
   
+  document.getElementById('viewTeamDetailsBtn').onclick = () => {
+    document.getElementById('teamModal').style.display = 'none';
+    showTeamInfo(teamId);
+  };
+
   const dqBtn = document.getElementById('confirmDqBtn');
   if(team.isDisqualified) {
     dqBtn.textContent = 'CANCEL DISQUALIFICATION';
@@ -724,7 +729,6 @@ function renderSavedResults() {
     const cardId = `view-res-${g.id}`;
     const tableId = `table-res-${g.id}`;
 
-    // Sort results by pts descending
     const sortedResults = [...g.results].sort((a, b) => b.pts - a.pts);
 
     const rows = sortedResults.map((r, idx) => {
