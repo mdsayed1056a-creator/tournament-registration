@@ -18,7 +18,6 @@
     color:var(--txt); padding:28px 18px 60px; min-height:100vh; }
   .wrap { max-width:800px; margin:0 auto; }
 
-  /* Toast Notification */
   #toastContainer { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: none;}
   .toast { background: var(--ok); color: #000; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-family: 'Segoe UI', sans-serif; box-shadow: 0 4px 15px rgba(0, 224, 122, 0.4); display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease forwards; opacity: 0;}
   .toast.error { background: var(--err); color: #fff; box-shadow: 0 4px 15px rgba(255, 77, 94, 0.4); }
@@ -83,9 +82,9 @@
   .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; padding:20px; }
   .modal-content { background:var(--card); padding:24px; border-radius:12px; width:100%; max-width:400px; border:1px solid var(--line); position:relative; max-height:90vh; overflow-y:auto;}
   .modal-actions { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
-  .btn-dq { padding:12px; background:rgba(255,77,94,0.1); color:var(--err); border:1px solid var(--err); border-radius:8px; font-weight:bold; cursor:pointer;}
-  .btn-qualify { padding:12px; background:rgba(0,224,122,0.1); color:var(--ok); border:1px solid var(--ok); border-radius:8px; font-weight:bold; cursor:pointer;}
-  .btn-eliminate { padding:12px; background:rgba(255,77,94,0.1); color:var(--err); border:1px solid var(--err); border-radius:8px; font-weight:bold; cursor:pointer;}
+  .btn-dq { padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; transition:0.2s;}
+  .btn-qualify { padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; transition:0.2s;}
+  .btn-eliminate { padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; transition:0.2s;}
   .btn-rm { padding:12px; background:#333; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-cancel { padding:12px; background:transparent; color:var(--muted); border:none; cursor:pointer;}
   .close-modal-btn { position:absolute; top:15px; right:15px; background:none; border:none; color:var(--err); font-size:1.2rem; cursor:pointer;}
@@ -270,9 +269,9 @@
     <div class="modal-actions">
       <button class="btn-view" id="viewTeamDetailsBtn" style="padding:12px; background:rgba(0,212,255,0.1); color:var(--acc); border:1px solid var(--acc); border-radius:8px; font-weight:bold; cursor:pointer;">VIEW TEAM DETAILS</button>
       
-      <!-- Qualification Buttons -->
+      <!-- Qualification Buttons (Both visible) -->
       <button class="btn-qualify" id="qualifyBtn">✅ QUALIFY FOR NEXT ROUND</button>
-      <button class="btn-eliminate" id="eliminateBtn" style="display:none;">❌ NOT QUALIFIED (Eliminate)</button>
+      <button class="btn-eliminate" id="eliminateBtn">❌ NOT QUALIFIED (Eliminate)</button>
       
       <button class="btn-dq" id="confirmDqBtn">DISQUALIFY TEAM</button>
       <button class="btn-rm" id="removeTeamBtn">REMOVE ENTIRELY</button>
@@ -332,7 +331,6 @@ function escapeHtml(s) {
   }[c]));
 }
 
-// Success Toast Function
 function showToast(message) {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
@@ -417,6 +415,7 @@ window.openTeamModal = function(teamId) {
   if(!team) return;
   currentSelectedTeam = team;
   document.getElementById('modalTeamName').textContent = team.team_name;
+  
   document.getElementById('dqOptions').style.display = team.isDisqualified ? 'none' : 'block';
   
   document.getElementById('viewTeamDetailsBtn').onclick = () => {
@@ -429,19 +428,34 @@ window.openTeamModal = function(teamId) {
   const eBtn = document.getElementById('eliminateBtn');
 
   if(team.isDisqualified) {
-    dqBtn.textContent = 'CANCEL DISQUALIFICATION';
-    dqBtn.style.color = '#00e07a'; dqBtn.style.borderColor = '#00e07a';
+    dqBtn.textContent = 'RESTORE TEAM (Remove DQ)';
+    dqBtn.style.color = '#00e07a'; 
+    dqBtn.style.borderColor = '#00e07a';
+    dqBtn.style.background = 'rgba(0,224,122,0.1)';
   } else {
     dqBtn.textContent = 'DISQUALIFY TEAM';
-    dqBtn.style.color = 'var(--err)'; dqBtn.style.borderColor = 'var(--err)';
+    dqBtn.style.color = 'var(--err)'; 
+    dqBtn.style.borderColor = 'var(--err)';
+    dqBtn.style.background = 'rgba(255,77,94,0.1)';
   }
 
+  qBtn.style.display = 'block';
+  eBtn.style.display = 'block';
+
   if(team.isQualified) {
-    qBtn.style.display = 'none';
-    eBtn.style.display = 'block';
+    qBtn.style.opacity = '1';
+    qBtn.style.borderColor = 'var(--ok)';
+    qBtn.style.background = 'rgba(0,224,122,0.2)';
+    eBtn.style.opacity = '0.5';
+    eBtn.style.borderColor = 'var(--muted)';
+    eBtn.style.background = 'transparent';
   } else {
-    qBtn.style.display = 'block';
-    eBtn.style.display = 'none';
+    qBtn.style.opacity = '0.5';
+    qBtn.style.borderColor = 'var(--muted)';
+    qBtn.style.background = 'transparent';
+    eBtn.style.opacity = '1';
+    eBtn.style.borderColor = 'var(--err)';
+    eBtn.style.background = 'rgba(255,77,94,0.2)';
   }
 
   document.getElementById('teamModal').style.display = 'flex';
