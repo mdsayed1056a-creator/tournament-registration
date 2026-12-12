@@ -27,7 +27,6 @@
   .login-box button { width: 100%; padding: 12px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 1rem; letter-spacing: 1px;}
   #loginError { color: var(--red); font-size: .9rem; margin-top: 10px; display: none; }
 
-  /* Status Banner */
   .status-banner { margin: 20px 15px 0; padding: 15px; border-radius: 8px; text-align: center; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.2rem; letter-spacing: 1px;}
   .status-qualified { background: rgba(0, 224, 122, 0.1); border: 1px solid var(--ok); color: var(--ok); }
   .status-not-qualified { background: rgba(230, 41, 52, 0.1); border: 1px solid var(--red); color: var(--red); }
@@ -439,7 +438,7 @@ async function loadTournamentData(userEmail) {
       resultHtml = `
         <div class="result-section">
           <div class="result-header">
-            <h2>ROUND 1 <span class="latest-badge">RESULT</span></h2>
+            <h2>${escapeHtml(g.roundName || 'ROUND 1').toUpperCase()} <span class="latest-badge">RESULT</span></h2>
           </div>
           <table class="res-table">
             <thead>
