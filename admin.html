@@ -616,11 +616,15 @@ window.viewGroupDetails = function(groupId) {
   const grid = document.getElementById('gvTeamGrid');
   
   grid.innerHTML = g.teams.map(t => {
+    // Safely find the team in allTeams
     const teamFullData = allTeams.find(at => at.id === t.id);
+    
+    // Default to empty string if data isn't loaded or team is new
     let statusIcon = '';
     if (teamFullData) {
       if (teamFullData.isQualified) statusIcon = '✅';
       else if (teamFullData.isQualified === false) statusIcon = '❌';
+      // If isQualified is undefined (new team), it shows nothing
     }
     
     return `
@@ -674,7 +678,13 @@ function populateGroupDropdowns(groups) {
 // Time & Round Save
 document.getElementById('timeGroupSelect').addEventListener('change', (e) => {
   const groupId = e.target.value;
-  if (!groupId) { document.getElementById('timeInput').value = ''; document.getElementById('roomIdInput').value = ''; document.getElementById('roomPassInput').value = ''; document.getElementById('roundNameInput').value = ''; return; }
+  if (!groupId) { 
+    document.getElementById('timeInput').value = ''; 
+    document.getElementById('roomIdInput').value = ''; 
+    document.getElementById('roomPassInput').value = ''; 
+    document.getElementById('roundNameInput').value = ''; 
+    return; 
+  }
   const group = allGroups.find(g => g.id === groupId);
   if (group) {
     document.getElementById('timeInput').value = group.matchTime || '';
