@@ -18,6 +18,13 @@
     color:var(--txt); padding:28px 18px 60px; min-height:100vh; }
   .wrap { max-width:800px; margin:0 auto; }
 
+  /* Toast Notification */
+  #toastContainer { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: none;}
+  .toast { background: var(--ok); color: #000; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-family: 'Segoe UI', sans-serif; box-shadow: 0 4px 15px rgba(0, 224, 122, 0.4); display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease forwards; opacity: 0;}
+  .toast.error { background: var(--err); color: #fff; box-shadow: 0 4px 15px rgba(255, 77, 94, 0.4); }
+  @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
   #loginScreen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh; }
   .login-box { background:rgba(13, 19, 31, 0.8); backdrop-filter:blur(10px); border:1px solid var(--acc); box-shadow:0 0 20px var(--acc-glow); border-radius:16px; padding:32px; width:100%; max-width:400px; text-align:center; }
   .login-box h2 { margin:0 0 20px; color:var(--acc); font-weight:800; letter-spacing:1px;}
@@ -78,6 +85,7 @@
   .modal-actions { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
   .btn-dq { padding:12px; background:rgba(255,77,94,0.1); color:var(--err); border:1px solid var(--err); border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-qualify { padding:12px; background:rgba(0,224,122,0.1); color:var(--ok); border:1px solid var(--ok); border-radius:8px; font-weight:bold; cursor:pointer;}
+  .btn-eliminate { padding:12px; background:rgba(255,77,94,0.1); color:var(--err); border:1px solid var(--err); border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-rm { padding:12px; background:#333; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;}
   .btn-cancel { padding:12px; background:transparent; color:var(--muted); border:none; cursor:pointer;}
   .close-modal-btn { position:absolute; top:15px; right:15px; background:none; border:none; color:var(--err); font-size:1.2rem; cursor:pointer;}
@@ -113,6 +121,8 @@
 </style>
 </head>
 <body>
+<div id="toastContainer"></div>
+
 <div class="wrap">
   
   <div id="loginScreen">
@@ -259,7 +269,11 @@
     </div>
     <div class="modal-actions">
       <button class="btn-view" id="viewTeamDetailsBtn" style="padding:12px; background:rgba(0,212,255,0.1); color:var(--acc); border:1px solid var(--acc); border-radius:8px; font-weight:bold; cursor:pointer;">VIEW TEAM DETAILS</button>
+      
+      <!-- Qualification Buttons -->
       <button class="btn-qualify" id="qualifyBtn">✅ QUALIFY FOR NEXT ROUND</button>
+      <button class="btn-eliminate" id="eliminateBtn" style="display:none;">❌ NOT QUALIFIED (Eliminate)</button>
+      
       <button class="btn-dq" id="confirmDqBtn">DISQUALIFY TEAM</button>
       <button class="btn-rm" id="removeTeamBtn">REMOVE ENTIRELY</button>
       <button class="btn-cancel" id="closeModalBtn">CANCEL</button>
@@ -316,6 +330,20 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
+}
+
+// Success Toast Function
+function showToast(message) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span>✅</span> ${message}`;
+  container.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.style.animation = 'fadeOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
 }
 
 onAuthStateChanged(auth, (user) => {
@@ -398,6 +426,7 @@ window.openTeamModal = function(teamId) {
 
   const dqBtn = document.getElementById('confirmDqBtn');
   const qBtn = document.getElementById('qualifyBtn');
+  const eBtn = document.getElementById('eliminateBtn');
 
   if(team.isDisqualified) {
     dqBtn.textContent = 'CANCEL DISQUALIFICATION';
@@ -408,13 +437,11 @@ window.openTeamModal = function(teamId) {
   }
 
   if(team.isQualified) {
-    qBtn.textContent = '❌ REVERSE QUALIFICATION (Eliminate)';
-    qBtn.style.color = 'var(--err)'; qBtn.style.borderColor = 'var(--err)';
-    qBtn.style.background = 'rgba(255,77,94,0.1)';
+    qBtn.style.display = 'none';
+    eBtn.style.display = 'block';
   } else {
-    qBtn.textContent = '✅ QUALIFY FOR NEXT ROUND';
-    qBtn.style.color = 'var(--ok)'; qBtn.style.borderColor = 'var(--ok)';
-    qBtn.style.background = 'rgba(0,224,122,0.1)';
+    qBtn.style.display = 'block';
+    eBtn.style.display = 'none';
   }
 
   document.getElementById('teamModal').style.display = 'flex';
@@ -425,8 +452,19 @@ document.getElementById('closeModalBtn').addEventListener('click', () => documen
 document.getElementById('qualifyBtn').addEventListener('click', async () => {
   if(!currentSelectedTeam) return;
   try {
-    await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isQualified: !currentSelectedTeam.isQualified });
+    await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isQualified: true });
     document.getElementById('teamModal').style.display = 'none';
+    showToast('Team Qualified for Next Round');
+    await loadInitialData();
+  } catch (e) { alert('Error: ' + e.message); }
+});
+
+document.getElementById('eliminateBtn').addEventListener('click', async () => {
+  if(!currentSelectedTeam) return;
+  try {
+    await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isQualified: false });
+    document.getElementById('teamModal').style.display = 'none';
+    showToast('Team Not Qualified (Eliminated)');
     await loadInitialData();
   } catch (e) { alert('Error: ' + e.message); }
 });
@@ -436,8 +474,10 @@ document.getElementById('confirmDqBtn').addEventListener('click', async () => {
   try {
     if(currentSelectedTeam.isDisqualified) {
       await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isDisqualified: false, dqReason: null });
+      showToast('Team Restored');
     } else {
       await updateDoc(doc(db, 'teams', currentSelectedTeam.id), { isDisqualified: true, dqReason: document.getElementById('dqReasonSelect').value });
+      showToast('Team Disqualified');
     }
     document.getElementById('teamModal').style.display = 'none';
     await loadInitialData();
@@ -449,6 +489,7 @@ document.getElementById('removeTeamBtn').addEventListener('click', async () => {
   try {
     await deleteDoc(doc(db, 'teams', currentSelectedTeam.id));
     document.getElementById('teamModal').style.display = 'none';
+    showToast('Team Removed Entirely');
     await loadInitialData();
   } catch (e) { alert('Error: ' + e.message); }
 });
@@ -469,6 +510,7 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
   try {
     await addDoc(collection(db, 'groups'), { groupName, teams: teamsToAdd, matchTime: null, roomId: null, roomPass: null, maps: [], results: [], createdAt: serverTimestamp() });
     document.getElementById('groupNameInput').value = '';
+    showToast('Group Created Successfully!');
     await loadInitialData(); 
   } catch (err) { alert('Error: ' + err.message); }
 });
@@ -501,6 +543,7 @@ async function loadExistingGroups() {
       btn.textContent = '...';
       try {
         await deleteDoc(doc(db, 'groups', btn.dataset.id));
+        showToast('Group Deleted');
         await loadInitialData(); 
       } catch (err) {
         alert('Failed to delete group: ' + err.message);
@@ -519,12 +562,19 @@ window.viewGroupDetails = function(groupId) {
   if (!g) return;
   document.getElementById('gvTitle').textContent = g.groupName + " Teams";
   const grid = document.getElementById('gvTeamGrid');
-  grid.innerHTML = g.teams.map(t => `
-    <div class="gv-team-item" onclick="showTeamInfo('${t.id}')">
-      <img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}">
-      <span>${escapeHtml(t.short)}</span>
-    </div>
-  `).join('');
+  grid.innerHTML = g.teams.map(t => {
+    const teamFullData = allTeams.find(at => at.id === t.id);
+    const isQualified = teamFullData ? teamFullData.isQualified : false;
+    const statusIcon = isQualified ? '✅' : '❌';
+    
+    return `
+      <div class="gv-team-item" onclick="showTeamInfo('${t.id}')">
+        <img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}">
+        <span>${escapeHtml(t.short)}</span>
+        <span style="font-size: 1rem; background: transparent; border:none; padding:0; margin-top:-5px;">${statusIcon}</span>
+      </div>
+    `;
+  }).join('');
   document.getElementById('groupViewDetails').style.display = 'block';
 }
 
@@ -582,7 +632,8 @@ document.getElementById('saveTimeBtn').addEventListener('click', async () => {
   if (!groupId) return alert('Select group');
   try {
     await updateDoc(doc(db, 'groups', groupId), { matchTime: document.getElementById('timeInput').value, roomId: document.getElementById('roomIdInput').value.trim(), roomPass: document.getElementById('roomPassInput').value.trim() });
-    alert('Saved!'); await loadExistingGroups(); 
+    showToast('Time & Room Details Saved!'); 
+    await loadExistingGroups(); 
   } catch (e) { alert(e.message); }
 });
 
@@ -601,7 +652,8 @@ document.getElementById('saveMapBtn').addEventListener('click', async () => {
   const selectedMaps = Array.from(document.querySelectorAll('.map-cb:checked')).map(cb => cb.value);
   try {
     await updateDoc(doc(db, 'groups', groupId), { maps: selectedMaps });
-    alert('Saved!'); await loadExistingGroups(); 
+    showToast('Maps Saved!'); 
+    await loadExistingGroups(); 
   } catch (e) { alert(e.message); }
 });
 
@@ -737,7 +789,7 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
 
   try {
     await updateDoc(doc(db, 'groups', groupId), { results: newResults });
-    alert('Results Saved!');
+    showToast('Results Saved!');
     await loadExistingGroups();
   } catch (e) { alert('Error: ' + e.message); }
 });
