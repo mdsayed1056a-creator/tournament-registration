@@ -42,7 +42,7 @@
   .login-box button:hover { background: #fff; box-shadow: 0 0 25px #fff; }
 
   #dashboardScreen { display:none; }
-  .header-wrap { margin-bottom:30px; border-bottom:1px solid var(--line); padding-bottom:20px; display:flex; justify-content:space-between; align-items:flex-end; }
+  .header-wrap { margin-bottom:30px; border-bottom:1px solid var(--line); padding-bottom:20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:15px;}
   .header-title h1 { font-size:2rem; margin:0 0 12px 0; font-weight:800; color:#fff; text-shadow: 0 0 15px rgba(255,255,255,0.3); letter-spacing:2px; text-transform: uppercase;}
   
   .stat-badge { background:rgba(0,0,0,0.6); border:1px solid var(--acc); color:var(--muted); padding:8px 16px; border-radius:4px; font-size:.9rem; font-weight:600; display: inline-block; box-shadow: 0 0 10px var(--acc-glow);}
@@ -50,6 +50,14 @@
   
   .logout-btn { padding:10px 20px; background:rgba(255,42,85,0.1); color:var(--err); border:1px solid var(--err); border-radius:4px; cursor:pointer; font-weight:700; font-size:.9rem; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;}
   .logout-btn:hover { background: var(--err); color: #fff; box-shadow: 0 0 15px var(--err-glow); }
+
+  /* Registration Status Toggle */
+  .reg-status-box { background:var(--card); border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; }
+  .reg-status-box h3 { margin:0; font-size:1.2rem; color:#fff; letter-spacing:1px;}
+  .reg-status-box p { margin:5px 0 0 0; font-size:.85rem; color:var(--muted); font-family:'Segoe UI';}
+  .toggle-btn { padding:10px 24px; border:none; border-radius:6px; font-weight:800; cursor:pointer; letter-spacing:1px; transition:0.3s; text-transform:uppercase;}
+  .toggle-btn.open { background:var(--ok); color:#000; box-shadow:0 0 15px var(--ok-glow);}
+  .toggle-btn.close { background:var(--err); color:#fff; box-shadow:0 0 15px var(--err-glow);}
 
   .admin-tools { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:30px; }
   @media(min-width:650px) { .admin-tools { grid-template-columns:repeat(3, 1fr); } }
@@ -172,6 +180,15 @@
         </div>
       </div>
       <button class="logout-btn" id="logoutBtn">LOGOUT</button>
+    </div>
+
+    <!-- Registration Toggle Box -->
+    <div class="reg-status-box">
+      <div>
+        <h3>REGISTRATION STATUS</h3>
+        <p id="regStatusText">Current: Loading...</p>
+      </div>
+      <button class="toggle-btn open" id="toggleRegBtn">LOADING...</button>
     </div>
 
     <div class="admin-tools">
@@ -331,7 +348,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {
-  getFirestore, collection, getDocs, query, orderBy, doc, deleteDoc, addDoc, serverTimestamp, updateDoc, getDoc
+  getFirestore, collection, getDocs, query, orderBy, doc, deleteDoc, addDoc, serverTimestamp, updateDoc, getDoc, setDoc
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -355,6 +372,7 @@ const auth = getAuth(app);
 let allTeams = []; 
 let allGroups = [];
 let currentSelectedTeam = null;
+let isRegistrationOpen = true;
 
 const PLACEMENT_POINTS = [0, 12, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
@@ -377,10 +395,11 @@ function showToast(message) {
   }, 2500);
 }
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (user) {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('dashboardScreen').style.display = 'block';
+    await loadRegStatus();
     loadInitialData();
   } else {
     document.getElementById('loginScreen').style.display = 'flex';
@@ -398,6 +417,47 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+// Registration Status Toggle Logic
+async function loadRegStatus() {
+  const docRef = doc(db, 'settings', 'registration');
+  const docSnap = await getDoc(docRef);
+  
+  if (docSnap.exists()) {
+    isRegistrationOpen = docSnap.data().isOpen;
+  } else {
+    isRegistrationOpen = true;
+    await setDoc(docRef, { isOpen: true });
+  }
+  updateToggleUI();
+}
+
+function updateToggleUI() {
+  const btn = document.getElementById('toggleRegBtn');
+  const txt = document.getElementById('regStatusText');
+  if (isRegistrationOpen) {
+    btn.textContent = 'CLOSE REGISTRATION';
+    btn.className = 'toggle-btn close';
+    txt.textContent = 'Current: OPEN (Users can register)';
+    txt.style.color = 'var(--ok)';
+  } else {
+    btn.textContent = 'OPEN REGISTRATION';
+    btn.className = 'toggle-btn open';
+    txt.textContent = 'Current: CLOSED (Users cannot register)';
+    txt.style.color = 'var(--err)';
+  }
+}
+
+document.getElementById('toggleRegBtn').addEventListener('click', async () => {
+  isRegistrationOpen = !isRegistrationOpen;
+  try {
+    await setDoc(doc(db, 'settings', 'registration'), { isOpen: isRegistrationOpen });
+    updateToggleUI();
+    showToast(isRegistrationOpen ? 'Registration Opened' : 'Registration Closed');
+  } catch (e) {
+    alert('Error toggling status: ' + e.message);
+  }
+});
 
 const tabs = ['teams', 'group', 'gview', 'time', 'map', 'result'];
 tabs.forEach(tab => {
@@ -616,15 +676,11 @@ window.viewGroupDetails = function(groupId) {
   const grid = document.getElementById('gvTeamGrid');
   
   grid.innerHTML = g.teams.map(t => {
-    // Safely find the team in allTeams
     const teamFullData = allTeams.find(at => at.id === t.id);
-    
-    // Default to empty string if data isn't loaded or team is new
     let statusIcon = '';
     if (teamFullData) {
       if (teamFullData.isQualified) statusIcon = '✅';
       else if (teamFullData.isQualified === false) statusIcon = '❌';
-      // If isQualified is undefined (new team), it shows nothing
     }
     
     return `
