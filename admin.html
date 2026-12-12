@@ -621,16 +621,24 @@ window.viewGroupDetails = function(groupId) {
   if (!g) return;
   document.getElementById('gvTitle').textContent = g.groupName + " ROSTER";
   const grid = document.getElementById('gvTeamGrid');
+  
   grid.innerHTML = g.teams.map(t => {
+    // Safely find the team in allTeams
     const teamFullData = allTeams.find(at => at.id === t.id);
-    const isQualified = teamFullData ? teamFullData.isQualified : false;
-    const statusIcon = isQualified ? '✅' : '❌';
+    
+    // Default to empty string if data isn't loaded or team is new
+    let statusIcon = '';
+    if (teamFullData) {
+      if (teamFullData.isQualified) statusIcon = '✅';
+      else if (teamFullData.isQualified === false) statusIcon = '❌';
+      // If isQualified is undefined (new team), it shows nothing
+    }
     
     return `
       <div class="gv-team-item" onclick="showTeamInfo('${t.id}')">
         <img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}">
         <span>${escapeHtml(t.short)}</span>
-        <span style="font-size: 1.1rem; background: transparent; border:none; padding:0; margin-top:0;">${statusIcon}</span>
+        ${statusIcon ? `<span style="font-size: 1.1rem; background: transparent; border:none; padding:0; margin-top:0;">${statusIcon}</span>` : ''}
       </div>
     `;
   }).join('');
