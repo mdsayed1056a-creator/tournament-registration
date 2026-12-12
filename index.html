@@ -62,6 +62,12 @@
   .success-page h2 { color:var(--ok); margin-bottom:12px; font-size:1.5rem; border:none; padding:0; }
   .success-page p { color:var(--muted); line-height:1.6; margin-bottom:24px; }
   .btn-reset { display:inline-block; padding:12px 24px; background:transparent; color:var(--acc); border:1px solid var(--acc); border-radius:8px; font-weight:600; cursor:pointer; }
+
+  /* Closed Screen */
+  #closedScreen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; text-align: center; }
+  .closed-box { background:var(--card); border: 2px solid var(--err); border-radius: 14px; padding: 40px 30px; width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(255,77,94,0.2); }
+  .closed-box h1 { font-size: 2.5rem; font-weight: 900; color: var(--err); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; text-shadow: 0 0 20px rgba(255,77,94,0.4);}
+  .closed-box p { color: #ddd; font-size: 1.1rem; line-height: 1.5; }
   
   /* Netlify Badge Hide */
   div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
@@ -72,7 +78,15 @@
   <h1 class="title">TEAM REGISTRATION</h1>
   <p class="subtitle">Register your squad — 5 players, one shot at glory</p>
 
-  <div id="formContainer">
+  <!-- Closed Screen -->
+  <div id="closedScreen">
+    <div class="closed-box">
+      <h1>REGISTRATION CLOSED</h1>
+      <p>We are no longer accepting new team registrations at this time. Please contact the admin for further information.</p>
+    </div>
+  </div>
+
+  <div id="formContainer" style="display:none;">
     <form id="regForm" class="card" novalidate>
 
       <h2>Team Info</h2>
@@ -121,7 +135,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {
-  getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp
+  getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp, doc, getDoc
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -137,6 +151,34 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db  = getFirestore(app);
+
+// Check Registration Status
+async function checkRegistrationStatus() {
+  try {
+    const docRef = doc(db, 'settings', 'registration');
+    const docSnap = await getDoc(docRef);
+    
+    // Default to closed if not found or explicitly closed
+    let isOpen = false;
+    if (docSnap.exists()) {
+      isOpen = docSnap.data().isOpen;
+    }
+
+    if (isOpen) {
+      document.getElementById('formContainer').style.display = 'block';
+      document.getElementById('closedScreen').style.display = 'none';
+    } else {
+      document.getElementById('formContainer').style.display = 'none';
+      document.getElementById('closedScreen').style.display = 'flex';
+    }
+  } catch (err) {
+    console.error("Status check error:", err);
+    // Fallback open/close
+    document.getElementById('formContainer').style.display = 'block';
+  }
+}
+
+checkRegistrationStatus();
 
 const ROLES = ['RUSHER', 'SNIPER', 'BOMBER', 'SUPPORTER'];
 
@@ -198,11 +240,10 @@ document.getElementById('team_logo').addEventListener('change', (e) => {
   reader.onload = (event) => {
     const img = new Image();
     img.onload = () => {
-      // Compress Image Logic
       const canvas = document.createElement('canvas');
       let width = img.width;
       let height = img.height;
-      const MAX_SIZE = 400; // Resize to max 400px
+      const MAX_SIZE = 400;
 
       if (width > height) {
         if (width > MAX_SIZE) {
@@ -221,7 +262,6 @@ document.getElementById('team_logo').addEventListener('change', (e) => {
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, width, height);
 
-      // Compress to JPEG at 70% quality
       compressedLogoBase64 = canvas.toDataURL('image/jpeg', 0.7);
       
       prev.src = compressedLogoBase64;
