@@ -52,7 +52,7 @@
   .logout-btn:hover { background: var(--err); color: #fff; box-shadow: 0 0 15px var(--err-glow); }
 
   /* Registration Status Toggle */
-  .reg-status-box { background:var(--card); border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; }
+  .reg-status-box { background:var(--card); border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;}
   .reg-status-box h3 { margin:0; font-size:1.2rem; color:#fff; letter-spacing:1px;}
   .reg-status-box p { margin:5px 0 0 0; font-size:.85rem; color:var(--muted); font-family:'Segoe UI';}
   .toggle-btn { padding:10px 24px; border:none; border-radius:6px; font-weight:800; cursor:pointer; letter-spacing:1px; transition:0.3s; text-transform:uppercase;}
@@ -97,6 +97,12 @@
   .gv-team-item:hover { border-color: var(--acc); transform: translateY(-3px); box-shadow: 0 5px 15px var(--acc-glow);}
   .gv-team-item img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.1);}
   .gv-team-item span { font-size:.85rem; font-weight:700; color:#fff; letter-spacing:1px; width:100%; text-align:center;}
+
+  /* Search Bar */
+  .search-box { margin-bottom: 20px; position: relative; }
+  .search-box input { width: 100%; padding: 14px 20px; background: rgba(0,0,0,0.6); border: 1px solid var(--line); border-radius: 8px; color: #fff; font-size: 1rem; font-family: 'Segoe UI', sans-serif; transition: 0.3s;}
+  .search-box input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 15px var(--acc-glow);}
+  .search-box input::placeholder { color: var(--muted); }
 
   .team-card { background:rgba(0,0,0,0.4); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition: 0.2s;}
   .team-card:hover { border-color: var(--acc); background: rgba(0,240,255,0.05); }
@@ -192,16 +198,19 @@
     </div>
 
     <div class="admin-tools">
-      <button class="tool-btn" id="tab-teams"><span style="font-size:1.8rem;">👥</span> TEAMS</button>
+      <button class="tool-btn active-tool" id="tab-teams"><span style="font-size:1.8rem;">👥</span> TEAMS</button>
       <button class="tool-btn" id="tab-group"><span style="font-size:1.8rem;">📁</span> CREATE GROUP</button>
-      <button class="tool-btn active-tool" id="tab-gview"><span style="font-size:1.8rem;">📊</span> GROUP VIEW</button>
+      <button class="tool-btn" id="tab-gview"><span style="font-size:1.8rem;">📊</span> GROUP VIEW</button>
       <button class="tool-btn" id="tab-time"><span style="font-size:1.8rem;">⏰</span> TIME & ROOM</button>
       <button class="tool-btn" id="tab-map"><span style="font-size:1.8rem;">🗺️</span> MAP ADD</button>
       <button class="tool-btn" id="tab-result"><span style="font-size:1.8rem;">🏆</span> RESULT ADD</button>
     </div>
 
-    <div id="area-teams" class="content-area">
+    <div id="area-teams" class="content-area active">
       <h2>Registered Teams</h2>
+      <div class="search-box">
+        <input type="text" id="searchTeamInput" placeholder="Search by team name, short name, or email...">
+      </div>
       <div id="teamListContainer"></div>
     </div>
 
@@ -215,7 +224,7 @@
       <button class="btn-primary" id="createGroupBtn">INITIALIZE GROUP</button>
     </div>
 
-    <div id="area-gview" class="content-area active">
+    <div id="area-gview" class="content-area">
       <h2>Active Groups</h2>
       <div id="groupViewList"></div>
       <div id="groupViewDetails" class="group-view-details">
@@ -484,9 +493,27 @@ async function loadInitialData() {
 
 function renderTeamsForAdmin() {
   const container = document.getElementById('teamListContainer');
-  if (!allTeams.length) { container.innerHTML = '<p style="color:var(--muted);">No data found.</p>'; return; }
+  const searchTerm = (document.getElementById('searchTeamInput')?.value || '').toLowerCase().trim();
+  
+  if (!allTeams.length) { 
+    container.innerHTML = '<p style="color:var(--muted);">No data found.</p>'; 
+    return; 
+  }
 
-  container.innerHTML = allTeams.map(t => `
+  const filteredTeams = allTeams.filter(t => {
+    if (!searchTerm) return true;
+    const matchName = t.team_name.toLowerCase().includes(searchTerm);
+    const matchShort = t.team_short.toLowerCase().includes(searchTerm);
+    const matchMail = (t.team_mail || '').toLowerCase().includes(searchTerm);
+    return matchName || matchShort || matchMail;
+  });
+
+  if (!filteredTeams.length) {
+    container.innerHTML = '<p style="color:var(--muted);">No matching teams found.</p>';
+    return;
+  }
+
+  container.innerHTML = filteredTeams.map(t => `
     <div class="team-card" onclick="openTeamModal('${t.id}')">
       <div class="team-info">
         <img src="${escapeHtml(t.team_logo)}">
@@ -502,6 +529,9 @@ function renderTeamsForAdmin() {
     </div>
   `).join('');
 }
+
+// Search Input Listener
+document.getElementById('searchTeamInput')?.addEventListener('input', renderTeamsForAdmin);
 
 window.openTeamModal = function(teamId) {
   const team = allTeams.find(t => t.id === teamId);
