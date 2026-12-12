@@ -33,7 +33,7 @@
   input:focus, select:focus { outline:none; border-color:var(--acc);
          box-shadow:0 0 0 2px rgba(0,212,255,.15); }
   
-  /* Error styling for inputs */
+  /* Error styling */
   input.error, select.error { border-color: var(--err) !important; }
   .err-msg { color: var(--err); font-size: .8rem; display: none; margin-top: 4px; }
 
@@ -56,7 +56,7 @@
   button.primary:hover:not(:disabled) { filter:brightness(1.12); }
   button.primary:disabled { opacity:.55; cursor:wait; }
 
-  /* Success Page (Hidden by default) */
+  /* Success Page */
   #successPage { display:none; text-align:center; padding:40px 20px; background:var(--card); border-radius:14px; border:1px solid var(--ok); margin-top:20px;}
   .success-icon { font-size:3rem; margin-bottom:16px; }
   .success-page h2 { color:var(--ok); margin-bottom:12px; font-size:1.5rem; border:none; padding:0; }
@@ -72,7 +72,6 @@
   <h1 class="title">TEAM REGISTRATION</h1>
   <p class="subtitle">Register your squad — 5 players, one shot at glory</p>
 
-  <!-- Form Container -->
   <div id="formContainer">
     <form id="regForm" class="card" novalidate>
 
@@ -92,7 +91,7 @@
 
       <div class="field">
         <label for="team_logo"><span class="num">3</span> TEAM LOGO</label>
-        <input type="file" id="team_logo" name="team_logo" accept="image/png,image/jpeg,image/webp" required>
+        <input type="file" id="team_logo" name="team_logo" accept="image/*" required>
         <span class="err-msg" id="err_team_logo"></span>
         <img id="logoPrev" class="logo-prev" alt="logo preview">
       </div>
@@ -110,7 +109,6 @@
     </form>
   </div>
 
-  <!-- Success Page -->
   <div id="successPage" class="success-page">
     <div class="success-icon">✅</div>
     <h2>Registration Successful!</h2>
@@ -123,11 +121,9 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {
-  getFirestore, collection, addDoc, getDocs,
-  query, where, serverTimestamp
+  getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-// ==== তোমার ফায়ারবেস কনফিগ ====
 const firebaseConfig = {
   apiKey: "AIzaSyAUQNgtoXkYvFbGdeJ2FSngSabDW1Fbnxw",
   authDomain: "sayed-10d11.firebaseapp.com",
@@ -143,12 +139,11 @@ const app = initializeApp(firebaseConfig);
 const db  = getFirestore(app);
 
 const ROLES = ['RUSHER', 'SNIPER', 'BOMBER', 'SUPPORTER'];
-const MAX_LOGO_BYTES = 800 * 1024;
 
 (function buildPlayers() {
   const host = document.getElementById('playerSlots');
   for (let i = 0; i < 5; i++) {
-    const isOptional = (i === 4); // Only Player 5 is optional
+    const isOptional = (i === 4);
     const div = document.createElement('div');
     div.className = 'player-card';
     div.innerHTML = `
@@ -181,41 +176,68 @@ const MAX_LOGO_BYTES = 800 * 1024;
   }
 })();
 
+let compressedLogoBase64 = null;
+
 document.getElementById('team_logo').addEventListener('change', (e) => {
   const f = e.target.files[0];
   const prev = document.getElementById('logoPrev');
   const err = document.getElementById('err_team_logo');
   e.target.classList.remove('error'); err.style.display = 'none';
+  compressedLogoBase64 = null;
 
   if (!f) { prev.style.display = 'none'; return; }
-  if (f.size > MAX_LOGO_BYTES) {
+  if (!/^image\//.test(f.type)) {
     e.target.value = ''; prev.style.display = 'none';
     e.target.classList.add('error');
-    err.textContent = 'Logo too large (max 800 KB).';
+    err.textContent = 'Please upload an image file.';
     err.style.display = 'block';
     return;
   }
-  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) {
-    e.target.value = ''; prev.style.display = 'none';
-    e.target.classList.add('error');
-    err.textContent = 'Logo must be PNG, JPG, or WEBP.';
-    err.style.display = 'block';
-    return;
-  }
-  const r = new FileReader();
-  r.onload = () => { prev.src = r.result; prev.style.display = 'block'; };
-  r.readAsDataURL(f);
+
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    const img = new Image();
+    img.onload = () => {
+      // Compress Image Logic
+      const canvas = document.createElement('canvas');
+      let width = img.width;
+      let height = img.height;
+      const MAX_SIZE = 400; // Resize to max 400px
+
+      if (width > height) {
+        if (width > MAX_SIZE) {
+          height *= MAX_SIZE / width;
+          width = MAX_SIZE;
+        }
+      } else {
+        if (height > MAX_SIZE) {
+          width *= MAX_SIZE / height;
+          height = MAX_SIZE;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // Compress to JPEG at 70% quality
+      compressedLogoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+      
+      prev.src = compressedLogoBase64;
+      prev.style.display = 'block';
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(f);
 });
 
-// হেল্পার: ইনপুট এরর দেখানো
 function showError(inputName, msg) {
   const input = document.querySelector(`[name="${inputName}"]`);
   const errSpan = document.getElementById(`err_${inputName}`);
   if (input) input.classList.add('error');
   if (errSpan) { errSpan.textContent = msg; errSpan.style.display = 'block'; }
 }
-
-// হেল্পার: সব এরর ক্লিয়ার করা
 function clearErrors() {
   document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
   document.querySelectorAll('.err-msg').forEach(el => { el.style.display = 'none'; el.textContent = ''; });
@@ -232,7 +254,6 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {
   const teamName  = form.team_name.value.trim();
   const teamShort = form.team_short.value.trim();
   const teamMail  = form.team_mail.value.trim();
-  const logoFile  = form.team_logo.files[0];
 
   if (!teamName) { showError('team_name', 'Required'); hasError = true; }
   if (!teamShort) { showError('team_short', 'Required'); hasError = true; }
@@ -242,8 +263,7 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(teamMail)) {
     showError('team_mail', 'Invalid email format'); hasError = true;
   }
-  
-  if (!logoFile) { showError('team_logo', 'Logo is required'); hasError = true; }
+  if (!compressedLogoBase64) { showError('team_logo', 'Logo is required'); hasError = true; }
 
   const players = [];
   for (let i = 0; i < 5; i++) {
@@ -252,12 +272,10 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {
     const ign  = form[`p${i}_ign`].value.trim();
     const role = form[`p${i}_role`].value;
     
-    const isOptional = (i === 4); // Player 5 optional
+    const isOptional = (i === 4);
     const hasAnyData = name || uid || ign || role;
 
-    if (isOptional && !hasAnyData) {
-      continue; // Skip validation for empty optional player 5
-    }
+    if (isOptional && !hasAnyData) continue; 
 
     if (!name) { showError(`p${i}_name`, 'Required'); hasError = true; }
     if (!uid)  { showError(`p${i}_uid`, 'Required'); hasError = true; }
@@ -285,52 +303,36 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const logoBase64 = reader.result;
+    await addDoc(collection(db, 'teams'), {
+      team_name:  teamName,
+      team_short: teamShort,
+      team_logo:  compressedLogoBase64,
+      team_mail:  teamMail,
+      players,
+      created_at: serverTimestamp()
+    });
 
-        await addDoc(collection(db, 'teams'), {
-          team_name:  teamName,
-          team_short: teamShort,
-          team_logo:  logoBase64,
-          team_mail:  teamMail,
-          players,
-          created_at: serverTimestamp()
-        });
-
-        // Show Success Page
-        form.reset();
-        document.getElementById('playerSlots').querySelectorAll('input, select').forEach(el => el.value = '');
-        document.getElementById('logoPrev').style.display = 'none';
-        
-        document.getElementById('formContainer').style.display = 'none';
-        document.getElementById('successPage').style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      } catch (err) {
-        console.error(err);
-        alert('Server error: ' + (err.message || 'unknown'));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'SUBMIT REGISTRATION';
-      }
-    };
-    reader.readAsDataURL(logoFile);
+    form.reset();
+    document.getElementById('playerSlots').querySelectorAll('input, select').forEach(el => el.value = '');
+    document.getElementById('logoPrev').style.display = 'none';
+    
+    document.getElementById('formContainer').style.display = 'none';
+    document.getElementById('successPage').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
   } catch (err) {
     console.error(err);
-    alert('Error: ' + err.message);
-    btn.disabled = false; btn.textContent = 'SUBMIT REGISTRATION';
+    alert('Server error: ' + (err.message || 'unknown'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'SUBMIT REGISTRATION';
   }
 });
 
-// Success Page থেকে রিসেট
 document.getElementById('resetBtn').addEventListener('click', () => {
   document.getElementById('successPage').style.display = 'none';
   document.getElementById('formContainer').style.display = 'block';
 });
-
 </script>
 </body>
 </html>
