@@ -147,6 +147,12 @@
   .res-table-view td:first-child { color: #fff; font-weight: bold;}
   .res-table-view td:last-child { text-align: right; color: var(--acc); font-weight: bold;}
 
+  /* VIP Style for Top 3 in Admin Saved Results */
+  .res-table-view tr.vip-team td:first-child {
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--glow);
+  }
+
   div[data-netlify-badge], .netlify-badge, a[href*="netlify.com"][target="_blank"] { display: none !important; }
 </style>
 </head>
@@ -184,15 +190,15 @@
     </div>
 
     <div class="admin-tools">
-      <button class="tool-btn" id="tab-teams"><span style="font-size:1.8rem;">👥</span> TEAMS</button>
+      <button class="tool-btn active-tool" id="tab-teams"><span style="font-size:1.8rem;">👥</span> TEAMS</button>
       <button class="tool-btn" id="tab-group"><span style="font-size:1.8rem;">📁</span> CREATE GROUP</button>
-      <button class="tool-btn active-tool" id="tab-gview"><span style="font-size:1.8rem;">📊</span> GROUP VIEW</button>
+      <button class="tool-btn" id="tab-gview"><span style="font-size:1.8rem;">📊</span> GROUP VIEW</button>
       <button class="tool-btn" id="tab-time"><span style="font-size:1.8rem;">⏰</span> TIME & ROOM</button>
       <button class="tool-btn" id="tab-map"><span style="font-size:1.8rem;">🗺️</span> MAP ADD</button>
       <button class="tool-btn" id="tab-result"><span style="font-size:1.8rem;">🏆</span> RESULT ADD</button>
     </div>
 
-    <div id="area-teams" class="content-area">
+    <div id="area-teams" class="content-area active">
       <h2>Registered Teams</h2>
       <div class="search-box">
         <input type="text" id="searchTeamInput" placeholder="Search by team name, short name, or email...">
@@ -210,7 +216,7 @@
       <button class="btn-primary" id="createGroupBtn">INITIALIZE GROUP</button>
     </div>
 
-    <div id="area-gview" class="content-area active">
+    <div id="area-gview" class="content-area">
       <h2>Active Groups</h2>
       <div id="groupViewList"></div>
       <div id="groupViewDetails" class="group-view-details">
@@ -322,7 +328,7 @@
   </div>
 </div>
 
-<!-- Modals (same as before) -->
+<!-- Team Action Modal -->
 <div class="modal" id="teamModal">
   <div class="modal-content">
     <h3 id="modalTeamName">Team Name</h3>
@@ -348,6 +354,7 @@
   </div>
 </div>
 
+<!-- Team Info Modal -->
 <div class="modal" id="teamInfoModal">
   <div class="modal-content">
     <button class="close-modal-btn" onclick="document.getElementById('teamInfoModal').style.display='none'">✕</button>
@@ -840,7 +847,7 @@ document.getElementById('saveMapBtn').addEventListener('click', async () => {
   } catch (e) { alert(e.message); }
 });
 
-// Result Logic with Multi-Match Tabs
+// Result Logic
 document.getElementById('resultGroupSelect').addEventListener('change', (e) => {
   const groupId = e.target.value;
   const matchGroup = document.getElementById('matchSelectorGroup');
@@ -980,19 +987,16 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
     return { teamId: t.id, plc, elims, pts };
   });
 
-  // Sort newResults descending by points
   newResults.sort((a, b) => b.pts - a.pts);
 
   const topLimit = parseInt(document.getElementById('topQualifySelect').value) || 3;
 
   try {
-    // Save inside matchResults object
     const updatedMatchResults = { ...(group.matchResults || {}) };
     updatedMatchResults[`match${matchNum}`] = newResults;
     
     await updateDoc(doc(db, 'groups', groupId), { matchResults: updatedMatchResults });
     
-    // Auto-Qualify logic (only if this is match 1 or final results)
     for (let i = 0; i < newResults.length; i++) {
       const teamId = newResults[i].teamId;
       const isQualified = i < topLimit;
@@ -1004,7 +1008,6 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
   } catch (e) { alert('Error: ' + e.message); }
 });
 
-// In Admin Saved Results view
 function renderSavedResults() {
   const container = document.getElementById('savedResultsList');
   container.innerHTML = '';
@@ -1019,7 +1022,6 @@ function renderSavedResults() {
   groupsWithResults.forEach(g => {
     const tableId = `table-res-${g.id}`;
     
-    // Build tabs content
     const buildTable = (matchKey) => {
       let resultsToUse = [];
       
@@ -1028,9 +1030,10 @@ function renderSavedResults() {
         ['match1', 'match2', 'match3'].forEach(mk => {
           if (g.matchResults[mk]) {
             g.matchResults[mk].forEach(r => {
-              if (!overallMap[r.teamId]) overallMap[r.teamId] = { teamId: r.teamId, plc: 0, elims: 0, pts: 0 };
+              if (!overallMap[r.teamId]) overallMap[r.teamId] = { teamId: r.teamId, booyah: 0, elims: 0, pts: 0 };
               overallMap[r.teamId].elims += r.elims;
               overallMap[r.teamId].pts += r.pts;
+              if (r.plc === 1) overallMap[r.teamId].booyah += 1;
             });
           }
         });
@@ -1043,13 +1046,19 @@ function renderSavedResults() {
         const teamInfo = g.teams.find(t => t.id === r.teamId);
         if(!teamInfo) return '';
         
-        // For overall, show BOOYAH instead of PLC
-        const plcCell = matchKey === 'overall' ? '<span style="color:var(--accent); font-weight:bold;">BOOYAH</span>' : r.plc;
+        let thirdCell = '';
+        if (matchKey === 'overall') {
+           thirdCell = r.booyah > 0 ? `<span style="color:var(--accent); font-weight:bold;">BOOYAH ${r.booyah}</span>` : '0';
+        } else {
+           thirdCell = r.plc;
+        }
         
+        const isVip = matchKey === 'overall' && idx < 3;
+
         return `
-          <tr>
+          <tr class="${isVip ? 'vip-team' : ''}">
             <td>#${idx+1} ${escapeHtml(teamInfo.short)}</td>
-            <td style="text-align:center;">${plcCell}</td>
+            <td style="text-align:center;">${thirdCell}</td>
             <td style="text-align:center;">${r.elims}</td>
             <td style="color:var(--acc); font-weight:bold; text-align: right;">${r.pts}</td>
           </tr>
