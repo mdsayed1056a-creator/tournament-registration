@@ -8,24 +8,13 @@
 <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
 <style>
   :root { 
-    --bg:#020408; 
-    --card:rgba(10, 15, 25, 0.85); 
-    --line:rgba(0, 212, 255, 0.15); 
-    --txt:#f0f6fc;
-    --muted:#6b7c93; 
-    --acc:#00f0ff; 
-    --acc-glow:rgba(0, 240, 255, 0.3);
-    --err:#ff2a55; 
-    --err-glow:rgba(255, 42, 85, 0.2);
-    --ok:#00ff87; 
-    --ok-glow:rgba(0, 255, 135, 0.2);
+    --bg:#020408; --card:rgba(10, 15, 25, 0.85); --line:rgba(0, 212, 255, 0.15); 
+    --txt:#f0f6fc; --muted:#6b7c93; --acc:#00f0ff; --acc-glow:rgba(0, 240, 255, 0.3);
+    --err:#ff2a55; --err-glow:rgba(255, 42, 85, 0.2); --ok:#00ff87; --ok-glow:rgba(0, 255, 135, 0.2);
   }
   * { box-sizing:border-box; font-family: 'Oswald', 'Segoe UI', system-ui, sans-serif; }
-  body { margin:0; 
-    background: radial-gradient(circle at top right, #0a1220 0%, #020408 70%); 
-    color:var(--txt); padding:24px 16px 60px; min-height:100vh; 
-    background-attachment: fixed;
-  }
+  body { margin:0; background: radial-gradient(circle at top right, #0a1220 0%, #020408 70%); 
+    color:var(--txt); padding:24px 16px 60px; min-height:100vh; background-attachment: fixed; }
   .wrap { max-width:840px; margin:0 auto; }
 
   #toastContainer { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: none;}
@@ -51,7 +40,6 @@
   .logout-btn { padding:10px 20px; background:rgba(255,42,85,0.1); color:var(--err); border:1px solid var(--err); border-radius:4px; cursor:pointer; font-weight:700; font-size:.9rem; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;}
   .logout-btn:hover { background: var(--err); color: #fff; box-shadow: 0 0 15px var(--err-glow); }
 
-  /* Registration Status Toggle */
   .reg-status-box { background:var(--card); border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;}
   .reg-status-box h3 { margin:0; font-size:1.2rem; color:#fff; letter-spacing:1px;}
   .reg-status-box p { margin:5px 0 0 0; font-size:.85rem; color:var(--muted); font-family:'Segoe UI';}
@@ -98,7 +86,6 @@
   .gv-team-item img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.1);}
   .gv-team-item span { font-size:.85rem; font-weight:700; color:#fff; letter-spacing:1px; width:100%; text-align:center;}
 
-  /* Search Bar */
   .search-box { margin-bottom: 20px; position: relative; }
   .search-box input { width: 100%; padding: 14px 20px; background: rgba(0,0,0,0.6); border: 1px solid var(--line); border-radius: 8px; color: #fff; font-size: 1rem; font-family: 'Segoe UI', sans-serif; transition: 0.3s;}
   .search-box input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 15px var(--acc-glow);}
@@ -188,7 +175,6 @@
       <button class="logout-btn" id="logoutBtn">LOGOUT</button>
     </div>
 
-    <!-- Registration Toggle Box -->
     <div class="reg-status-box">
       <div>
         <h3>REGISTRATION STATUS</h3>
@@ -198,15 +184,15 @@
     </div>
 
     <div class="admin-tools">
-      <button class="tool-btn active-tool" id="tab-teams"><span style="font-size:1.8rem;">👥</span> TEAMS</button>
+      <button class="tool-btn" id="tab-teams"><span style="font-size:1.8rem;">👥</span> TEAMS</button>
       <button class="tool-btn" id="tab-group"><span style="font-size:1.8rem;">📁</span> CREATE GROUP</button>
-      <button class="tool-btn" id="tab-gview"><span style="font-size:1.8rem;">📊</span> GROUP VIEW</button>
+      <button class="tool-btn active-tool" id="tab-gview"><span style="font-size:1.8rem;">📊</span> GROUP VIEW</button>
       <button class="tool-btn" id="tab-time"><span style="font-size:1.8rem;">⏰</span> TIME & ROOM</button>
       <button class="tool-btn" id="tab-map"><span style="font-size:1.8rem;">🗺️</span> MAP ADD</button>
       <button class="tool-btn" id="tab-result"><span style="font-size:1.8rem;">🏆</span> RESULT ADD</button>
     </div>
 
-    <div id="area-teams" class="content-area active">
+    <div id="area-teams" class="content-area">
       <h2>Registered Teams</h2>
       <div class="search-box">
         <input type="text" id="searchTeamInput" placeholder="Search by team name, short name, or email...">
@@ -224,7 +210,7 @@
       <button class="btn-primary" id="createGroupBtn">INITIALIZE GROUP</button>
     </div>
 
-    <div id="area-gview" class="content-area">
+    <div id="area-gview" class="content-area active">
       <h2>Active Groups</h2>
       <div id="groupViewList"></div>
       <div id="groupViewDetails" class="group-view-details">
@@ -284,6 +270,16 @@
         <select id="resultGroupSelect" onchange="loadResultInputs()"><option value="">-- Select a group --</option></select>
       </div>
       
+      <!-- New: Match Selector -->
+      <div class="form-group" id="matchSelectorGroup" style="display:none;">
+        <label>Select Match</label>
+        <select id="matchNumberSelect" onchange="loadResultInputs()">
+          <option value="1">Match 1</option>
+          <option value="2">Match 2</option>
+          <option value="3">Match 3</option>
+        </select>
+      </div>
+
       <div class="upload-box">
         <label for="screshotUpload">
           <span>📸</span>
@@ -427,7 +423,6 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
 
 document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-// Registration Status Toggle Logic
 async function loadRegStatus() {
   const docRef = doc(db, 'settings', 'registration');
   const docSnap = await getDoc(docRef);
@@ -530,7 +525,6 @@ function renderTeamsForAdmin() {
   `).join('');
 }
 
-// Search Input Listener
 document.getElementById('searchTeamInput')?.addEventListener('input', renderTeamsForAdmin);
 
 window.openTeamModal = function(teamId) {
@@ -649,7 +643,7 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
   const teamsToAdd = availableTeams.slice(0, 12).map(t => ({ id: t.id, name: t.team_name, short: t.team_short, mail: t.team_mail, logo: t.team_logo }));
 
   try {
-    await addDoc(collection(db, 'groups'), { groupName, roundName: 'ROUND 1', teams: teamsToAdd, matchTime: null, roomId: null, roomPass: null, maps: [], results: [], createdAt: serverTimestamp() });
+    await addDoc(collection(db, 'groups'), { groupName, roundName: 'ROUND 1', teams: teamsToAdd, matchTime: null, roomId: null, roomPass: null, maps: [], matchResults: {}, createdAt: serverTimestamp() });
     document.getElementById('groupNameInput').value = '';
     showToast('Group Initialized');
     await loadInitialData(); 
@@ -696,7 +690,6 @@ async function loadExistingGroups() {
   });
 
   populateGroupDropdowns(allGroups);
-  renderSavedResults();
 }
 
 window.viewGroupDetails = function(groupId) {
@@ -815,9 +808,17 @@ document.getElementById('saveMapBtn').addEventListener('click', async () => {
   } catch (e) { alert(e.message); }
 });
 
-// Result Logic
+// Multi-Match Result Logic
+document.getElementById('resultGroupSelect').addEventListener('change', (e) => {
+  const groupId = e.target.value;
+  const matchGroup = document.getElementById('matchSelectorGroup');
+  if(groupId) { matchGroup.style.display = 'block'; } else { matchGroup.style.display = 'none'; }
+  loadResultInputs();
+});
+
 window.loadResultInputs = function() {
   const groupId = document.getElementById('resultGroupSelect').value;
+  const matchNum = document.getElementById('matchNumberSelect').value;
   const container = document.getElementById('resultInputsContainer');
   const list = document.getElementById('resultInputsList');
   
@@ -827,8 +828,10 @@ window.loadResultInputs = function() {
   const group = allGroups.find(g => g.id === groupId);
   if (!group) return;
 
+  const matchData = (group.matchResults && group.matchResults[`match${matchNum}`]) || [];
+
   list.innerHTML = group.teams.map(t => {
-    const saved = (group.results || []).find(r => r.teamId === t.id) || { plc: 0, elims: 0 };
+    const saved = matchData.find(r => r.teamId === t.id) || { plc: 0, elims: 0 };
     const pPoints = (saved.plc > 0 && saved.plc <= 10) ? PLACEMENT_POINTS[saved.plc] : 0;
     const totalPts = pPoints + saved.elims;
 
@@ -930,6 +933,7 @@ window.processScreenshot = async function(input) {
 
 document.getElementById('saveResultBtn').addEventListener('click', async () => {
   const groupId = document.getElementById('resultGroupSelect').value;
+  const matchNum = document.getElementById('matchNumberSelect').value;
   if (!groupId) return alert('Select group');
   
   const group = allGroups.find(g => g.id === groupId);
@@ -945,74 +949,15 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
   });
 
   try {
-    await updateDoc(doc(db, 'groups', groupId), { results: newResults });
-    showToast('Results Committed');
+    // Save inside matchResults object
+    const updatedMatchResults = { ...(group.matchResults || {}) };
+    updatedMatchResults[`match${matchNum}`] = newResults;
+    
+    await updateDoc(doc(db, 'groups', groupId), { matchResults: updatedMatchResults });
+    showToast(`Match ${matchNum} Committed`);
     await loadExistingGroups();
   } catch (e) { alert('Error: ' + e.message); }
 });
-
-function renderSavedResults() {
-  const container = document.getElementById('savedResultsList');
-  container.innerHTML = '';
-
-  const groupsWithResults = allGroups.filter(g => g.results && g.results.length > 0 && g.results.some(r => r.pts > 0 || r.elims > 0));
-
-  if (groupsWithResults.length === 0) {
-    container.innerHTML = '<p style="color:var(--muted); font-size:.95rem;">No archived results.</p>';
-    return;
-  }
-
-  groupsWithResults.forEach(g => {
-    const tableId = `table-res-${g.id}`;
-    const sortedResults = [...g.results].sort((a, b) => b.pts - a.pts);
-
-    const rows = sortedResults.map((r, idx) => {
-      const teamInfo = g.teams.find(t => t.id === r.teamId);
-      if(!teamInfo) return '';
-      return `
-        <tr>
-          <td>#${idx+1} ${escapeHtml(teamInfo.short)}</td>
-          <td style="text-align:center;">${r.plc}</td>
-          <td style="text-align:center;">${r.elims}</td>
-          <td style="color:var(--acc); font-weight:bold; text-align: right;">${r.pts}</td>
-        </tr>
-      `;
-    }).join('');
-
-    const div = document.createElement('div');
-    div.innerHTML = `
-      <div class="res-view-card" onclick="toggleResultTable('${tableId}')">
-        <h4>${escapeHtml(g.groupName)}</h4>
-        <button onclick="event.stopPropagation(); editResult('${g.id}')">EDIT</button>
-      </div>
-      <div id="${tableId}" class="res-table-view">
-        <table>
-          <thead>
-            <tr>
-              <th>TEAM</th>
-              <th style="text-align:center;">PLC</th>
-              <th style="text-align:center;">ELIMS</th>
-              <th style="text-align:right;">PTS</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-    `;
-    container.appendChild(div);
-  });
-}
-
-window.toggleResultTable = function(id) {
-  const el = document.getElementById(id);
-  if (el.style.display === 'block') { el.style.display = 'none'; } else { el.style.display = 'block'; }
-}
-
-window.editResult = function(groupId) {
-  document.getElementById('resultGroupSelect').value = groupId;
-  loadResultInputs();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
 </script>
 </body>
 </html>
