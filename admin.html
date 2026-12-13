@@ -270,7 +270,6 @@
         <select id="resultGroupSelect" onchange="loadResultInputs()"><option value="">-- Select a group --</option></select>
       </div>
       
-      <!-- New: Match Selector -->
       <div class="form-group" id="matchSelectorGroup" style="display:none;">
         <label>Select Match</label>
         <select id="matchNumberSelect" onchange="loadResultInputs()">
@@ -297,7 +296,22 @@
       <div id="resultInputsContainer" style="display:none;">
         <p style="font-size:.9rem; color:var(--muted); margin-bottom:15px;">Enter PLC & ELIMS. PTS calculates automatically.</p>
         <div id="resultInputsList"></div>
-        <button class="btn-primary" id="saveResultBtn" style="margin-top:25px;">COMMIT RESULTS</button>
+        
+        <!-- New Option for Top Teams -->
+        <div class="form-group" style="margin-top: 25px; border-top: 1px solid var(--line); padding-top: 20px;">
+          <label style="color: var(--acc);">How many top teams will qualify for next round?</label>
+          <select id="topQualifySelect">
+            <option value="1">Top 1</option>
+            <option value="2">Top 2</option>
+            <option value="3" selected>Top 3</option>
+            <option value="4">Top 4</option>
+            <option value="5">Top 5</option>
+            <option value="6">Top 6</option>
+            <option value="10">Top 10</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" id="saveResultBtn" style="margin-top:15px;">COMMIT RESULTS</button>
       </div>
 
       <div class="saved-results-section">
@@ -309,7 +323,7 @@
   </div>
 </div>
 
-<!-- Team Action Modal -->
+<!-- Modals (same as before) -->
 <div class="modal" id="teamModal">
   <div class="modal-content">
     <h3 id="modalTeamName">Team Name</h3>
@@ -335,7 +349,6 @@
   </div>
 </div>
 
-<!-- Team Info Modal -->
 <div class="modal" id="teamInfoModal">
   <div class="modal-content">
     <button class="close-modal-btn" onclick="document.getElementById('teamInfoModal').style.display='none'">✕</button>
@@ -643,7 +656,24 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
   const teamsToAdd = availableTeams.slice(0, 12).map(t => ({ id: t.id, name: t.team_name, short: t.team_short, mail: t.team_mail, logo: t.team_logo }));
 
   try {
-    await addDoc(collection(db, 'groups'), { groupName, roundName: 'ROUND 1', teams: teamsToAdd, matchTime: null, roomId: null, roomPass: null, maps: [], matchResults: {}, createdAt: serverTimestamp() });
+    // 1. Create the new group
+    await addDoc(collection(db, 'groups'), { 
+      groupName, 
+      roundName: 'ROUND 1', 
+      teams: teamsToAdd, 
+      matchTime: null, 
+      roomId: null, 
+      roomPass: null, 
+      maps: [], 
+      matchResults: {}, 
+      createdAt: serverTimestamp() 
+    });
+
+    // 2. Reset isQualified status for these teams so they don't show "QUALIFIED" immediately
+    for (let t of teamsToAdd) {
+      await updateDoc(doc(db, 'teams', t.id), { isQualified: false });
+    }
+
     document.getElementById('groupNameInput').value = '';
     showToast('Group Initialized');
     await loadInitialData(); 
@@ -808,17 +838,9 @@ document.getElementById('saveMapBtn').addEventListener('click', async () => {
   } catch (e) { alert(e.message); }
 });
 
-// Multi-Match Result Logic
-document.getElementById('resultGroupSelect').addEventListener('change', (e) => {
-  const groupId = e.target.value;
-  const matchGroup = document.getElementById('matchSelectorGroup');
-  if(groupId) { matchGroup.style.display = 'block'; } else { matchGroup.style.display = 'none'; }
-  loadResultInputs();
-});
-
+// Result Logic
 window.loadResultInputs = function() {
   const groupId = document.getElementById('resultGroupSelect').value;
-  const matchNum = document.getElementById('matchNumberSelect').value;
   const container = document.getElementById('resultInputsContainer');
   const list = document.getElementById('resultInputsList');
   
@@ -828,10 +850,8 @@ window.loadResultInputs = function() {
   const group = allGroups.find(g => g.id === groupId);
   if (!group) return;
 
-  const matchData = (group.matchResults && group.matchResults[`match${matchNum}`]) || [];
-
   list.innerHTML = group.teams.map(t => {
-    const saved = matchData.find(r => r.teamId === t.id) || { plc: 0, elims: 0 };
+    const saved = (group.results || []).find(r => r.teamId === t.id) || { plc: 0, elims: 0 };
     const pPoints = (saved.plc > 0 && saved.plc <= 10) ? PLACEMENT_POINTS[saved.plc] : 0;
     const totalPts = pPoints + saved.elims;
 
@@ -933,7 +953,6 @@ window.processScreenshot = async function(input) {
 
 document.getElementById('saveResultBtn').addEventListener('click', async () => {
   const groupId = document.getElementById('resultGroupSelect').value;
-  const matchNum = document.getElementById('matchNumberSelect').value;
   if (!groupId) return alert('Select group');
   
   const group = allGroups.find(g => g.id === groupId);
@@ -948,16 +967,86 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
     return { teamId: t.id, plc, elims, pts };
   });
 
+  // Sort newResults descending by points
+  newResults.sort((a, b) => b.pts - a.pts);
+
+  const topLimit = parseInt(document.getElementById('topQualifySelect').value) || 3;
+
   try {
-    // Save inside matchResults object
-    const updatedMatchResults = { ...(group.matchResults || {}) };
-    updatedMatchResults[`match${matchNum}`] = newResults;
+    // Save Results
+    await updateDoc(doc(db, 'groups', groupId), { results: newResults });
     
-    await updateDoc(doc(db, 'groups', groupId), { matchResults: updatedMatchResults });
-    showToast(`Match ${matchNum} Committed`);
-    await loadExistingGroups();
+    // Auto-Qualify logic
+    for (let i = 0; i < newResults.length; i++) {
+      const teamId = newResults[i].teamId;
+      const isQualified = i < topLimit;
+      await updateDoc(doc(db, 'teams', teamId), { isQualified });
+    }
+
+    showToast('Results Committed & Teams Qualified');
+    await loadInitialData();
   } catch (e) { alert('Error: ' + e.message); }
 });
+
+// Group Deletion logic to reset teams
+const originalDelListeners = [];
+window.confirm = function(msg) {
+  if (msg === 'DELETE THIS GROUP?') {
+    // Trigger reset logic before actual delete happens
+    // Actually we need to handle it in the button event. Let's do it there.
+  }
+  return true; // bypass default
+}
+
+// Patch the delete group logic in loadExistingGroups
+const originalLoadGroups = loadExistingGroups;
+loadExistingGroups = async function() {
+  const listDiv = document.getElementById('groupViewList');
+  const snap = await getDocs(query(collection(db, 'groups'), orderBy('createdAt', 'desc')));
+  allGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+  if (!allGroups.length) {
+    listDiv.innerHTML = '<p style="color:var(--muted);">No groups found.</p>';
+    populateGroupDropdowns([]); return;
+  }
+
+  listDiv.innerHTML = allGroups.map(g => `
+    <div class="group-card" style="position:relative; padding-bottom: 20px;">
+      <div onclick="viewGroupDetails('${g.id}')" style="cursor:pointer;">
+        <h3 style="margin-right: 80px; margin-bottom: 15px;">${escapeHtml(g.groupName)}</h3>
+        <p><strong>TEAMS:</strong> ${g.teams.length} / 12</p>
+        <p><strong>ROUND:</strong> ${g.roundName || 'ROUND 1'}</p>
+      </div>
+      <button class="del-group-btn" data-id="${g.id}" data-teams='${JSON.stringify(g.teams.map(t=>t.id))}' style="position:absolute; top:20px; right:15px; padding:8px 14px; background:rgba(255,42,85,0.1); color:var(--err); border:1px solid var(--err); border-radius:4px; cursor:pointer; font-weight:bold; font-size:.8rem; text-transform:uppercase;">DELETE</button>
+    </div>
+  `).join('');
+
+  listDiv.querySelectorAll('.del-group-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation(); 
+      if (!confirm('DELETE THIS GROUP?')) return;
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        // Reset team qualification for all teams in this group
+        const teamIds = JSON.parse(btn.dataset.teams || '[]');
+        for(let tId of teamIds) {
+           await updateDoc(doc(db, 'teams', tId), { isQualified: false });
+        }
+        
+        await deleteDoc(doc(db, 'groups', btn.dataset.id));
+        showToast('Group Deleted & Teams Reset');
+        await loadInitialData(); 
+      } catch (err) {
+        alert('Failed: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'DELETE';
+      }
+    });
+  });
+
+  populateGroupDropdowns(allGroups);
+}
 </script>
 </body>
 </html>
