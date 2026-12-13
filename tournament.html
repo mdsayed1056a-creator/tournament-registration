@@ -9,6 +9,7 @@
   :root {
     --bg: #0f0f11; --card-bg: #1c1c22; --paper: #e8e6e1; --paper-dark: #d1cdc5;
     --accent: #f5c518; --red: #e62934; --txt-dark: #111; --txt-light: #fff; --glow: rgba(245, 197, 24, 0.4);
+    --ok: #00e07a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--txt-light); font-family: 'Hind Siliguri', sans-serif; padding-bottom: 40px; -webkit-font-smoothing: antialiased; }
@@ -122,6 +123,16 @@
   
   .team-name-badge { font-weight: 700; font-size: 1.1rem; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;}
   
+  /* VIP Style for Top 3 */
+  .res-row.vip-team .team-name-badge {
+    background: linear-gradient(90deg, #f5c518, #d4a30b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.2rem;
+    text-shadow: 0 0 10px rgba(245, 197, 24, 0.3);
+  }
+  .res-row.vip-team .rank-box { box-shadow: 0 0 10px var(--accent); }
+
   .res-row.dq-row { background: rgba(230, 41, 52, 0.05); }
   .res-row.dq-row td { color: var(--red); }
   .dq-tag { background: var(--red); color: #fff; padding: 1px 6px; font-size: .6rem; border-radius: 2px; margin-left: 5px; vertical-align: middle;}
@@ -401,12 +412,14 @@ async function loadTournamentData(userEmail) {
         
         if (matchKey === 'overall') {
           const overallMap = {};
+          // Calculate overall by summing up points and counting Booyahs (PLC=1)
           ['match1', 'match2', 'match3'].forEach(mk => {
             if (matchResults[mk]) {
               matchResults[mk].forEach(r => {
-                if (!overallMap[r.teamId]) overallMap[r.teamId] = { teamId: r.teamId, plc: 0, elims: 0, pts: 0 };
+                if (!overallMap[r.teamId]) overallMap[r.teamId] = { teamId: r.teamId, booyah: 0, elims: 0, pts: 0 };
                 overallMap[r.teamId].elims += r.elims;
                 overallMap[r.teamId].pts += r.pts;
+                if (r.plc === 1) overallMap[r.teamId].booyah += 1;
               });
             }
           });
@@ -423,13 +436,23 @@ async function loadTournamentData(userEmail) {
           if(!teamInfo) return '';
           const rank = idx + 1;
           
-          const plcCell = matchKey === 'overall' ? '<span style="color:var(--accent); font-weight:bold;">BOOYAH</span>' : r.plc;
+          let thirdCell = '';
+          if (matchKey === 'overall') {
+             // Show Booyah count for overall
+             thirdCell = r.booyah > 0 ? `<span style="color:var(--accent); font-weight:bold;">BOOYAH ${r.booyah}</span>` : '0';
+          } else {
+             // Show PLC for specific matches
+             thirdCell = r.plc;
+          }
           
+          // VIP styling for top 3 (Overal)
+          const isVip = matchKey === 'overall' && idx < 3;
+
           return `
-            <tr class="res-row">
+            <tr class="res-row ${isVip ? 'vip-team' : ''}">
               <td><div class="rank-box ${rank <= 3 ? 'top3' : ''}">${rank}</div></td>
               <td><div class="team-name-badge">${escapeHtml(teamInfo.short)}</div></td>
-              <td style="text-align:center;">${plcCell}</td>
+              <td style="text-align:center; font-size: 1rem;">${thirdCell}</td>
               <td style="text-align:center;">${r.elims}</td>
               <td style="color:var(--accent);">${r.pts}</td>
             </tr>
@@ -497,7 +520,6 @@ async function loadTournamentData(userEmail) {
     content.innerHTML = `
       <div style="text-align:center; padding:10px; color:var(--accent); font-weight:bold; font-size:.9rem;">👋 Welcome, ${escapeHtml(userEmail)}</div>
       
-      <!-- Status Banner -->
       ${teamData.isQualified ? `<div class="status-banner status-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">✅</span> QUALIFIED FOR NEXT ROUND</div>` : ''}
       ${(!teamData.isQualified && hasAnyResult) ? `<div class="status-banner status-not-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">❌</span> NOT QUALIFIED</div>` : ''}
 
