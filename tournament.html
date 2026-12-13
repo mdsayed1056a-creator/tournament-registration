@@ -95,11 +95,19 @@
   .p-uid { text-align: right; font-family: 'Oswald', sans-serif; font-size: 1rem; }
   .empty-msg { text-align: center; padding: 40px; color: #888; font-size: 1.2rem; }
 
-  .result-section { display: block; margin: 0 15px 30px; background: #111; border-radius: 8px; padding: 20px 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; border: 1px solid #333; }
-  .result-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px;}
-  .result-header h2 { font-family: 'Oswald'; font-size: 1.4rem; color: var(--accent); margin:0;}
+  .result-section { display: block; margin: 0 15px 30px; background: #111; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; border: 1px solid #333; }
+  .result-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding: 20px 15px 10px; }
+  .result-header h2 { font-family: 'Oswald'; font-size: 1.4rem; color: var(--accent); margin:0; display: flex; align-items: center; gap: 10px;}
   .latest-badge { background: var(--red); color: #fff; padding: 2px 8px; font-size: .7rem; font-weight: 800; border-radius: 2px;}
-  
+
+  .tab-container { display: flex; background: #000; border-bottom: 1px solid #333; }
+  .res-tab { flex: 1; text-align: center; padding: 12px 0; font-family: 'Oswald'; font-size: 1rem; color: #888; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s;}
+  .res-tab.active { color: #fff; border-bottom-color: var(--accent); background: #111;}
+
+  .tab-content { display: none; padding: 15px; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
   .res-table { width: 100%; border-collapse: collapse; }
   .res-table th { font-size: .8rem; color: #888; text-transform: uppercase; text-align: center; padding-bottom: 12px; font-weight: 700;}
   .res-table th:nth-child(2) { text-align: left; padding-left: 10px;}
@@ -191,6 +199,14 @@ window.copyText = function(text) {
   navigator.clipboard.writeText(text).then(() => alert('Copied: ' + text));
 }
 
+window.switchTab = function(btn, tabId) {
+  const parent = btn.closest('.result-section');
+  parent.querySelectorAll('.res-tab').forEach(t => t.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  parent.querySelector(`#${tabId}`).classList.add('active');
+}
+
 const savedEmail = localStorage.getItem('teamEmail');
 if (savedEmail) {
   document.getElementById('loginScreen').style.display = 'none';
@@ -278,9 +294,7 @@ async function loadTournamentData(userEmail) {
 
     const g = myGroup;
     const teamCount = g.teams.length;
-    
-    // Check if matchResults has any valid data
-    const hasResult = g.results && g.results.length > 0 && g.results.some(r => r.pts > 0 || r.elims > 0);
+    const matchResults = g.matchResults || {};
     
     let timeDisplay = 'TBA', dateDisplay = 'Date TBA', countdownText = 'Waiting for time';
     if (g.matchTime) {
@@ -291,7 +305,9 @@ async function loadTournamentData(userEmail) {
     }
 
     let matchCardHtml = '';
-    if (!hasResult) {
+    const hasAnyResult = matchResults.match1 || matchResults.match2 || matchResults.match3;
+
+    if (!hasAnyResult) {
       let mapsHtml = '';
       if (g.maps && g.maps.length > 0) {
         mapsHtml = g.maps.slice(0, 2).map((m, idx) => `
@@ -370,7 +386,7 @@ async function loadTournamentData(userEmail) {
     }
 
     let resultHtml = '';
-    if (hasResult) {
+    if (hasAnyResult) {
       const dqTeamsMap = {};
       for (let t of g.teams) {
         const tSnap = await getDoc(doc(db, 'teams', t.id));
@@ -379,64 +395,74 @@ async function loadTournamentData(userEmail) {
         }
       }
 
-      const sortedResults = [...g.results].sort((a, b) => b.pts - a.pts);
-      const dqTeamList = g.teams.filter(t => dqTeamsMap[t.id]);
-      const activeRes = sortedResults.filter(r => !dqTeamsMap[r.teamId]);
+      // Build tabs for admin saved results
+      const buildTable = (matchKey) => {
+        let resultsToUse = [];
+        
+        if (matchKey === 'overall') {
+          const overallMap = {};
+          ['match1', 'match2', 'match3'].forEach(mk => {
+            if (matchResults[mk]) {
+              matchResults[mk].forEach(r => {
+                if (!overallMap[r.teamId]) overallMap[r.teamId] = { teamId: r.teamId, plc: 0, elims: 0, pts: 0 };
+                overallMap[r.teamId].elims += r.elims;
+                overallMap[r.teamId].pts += r.pts;
+              });
+            }
+          });
+          resultsToUse = Object.values(overallMap).sort((a, b) => b.pts - a.pts);
+        } else {
+          resultsToUse = [...(matchResults[matchKey] || [])].sort((a, b) => b.pts - a.pts);
+        }
 
-      const tableRows = activeRes.map((r, idx) => {
-        const teamInfo = g.teams.find(t => t.id === r.teamId);
-        if(!teamInfo) return '';
-        const rank = idx + 1;
-        const plc = (r.plc !== undefined && r.plc !== null) ? r.plc : 0;
-        const elims = (r.elims !== undefined && r.elims !== null) ? r.elims : 0;
-        const pts = (r.pts !== undefined && r.pts !== null) ? r.pts : ((plc > 0 && plc <= 10 ? PLACEMENT_POINTS[plc] : 0) + elims);
+        const dqTeamList = g.teams.filter(t => dqTeamsMap[t.id]);
+        const activeRes = resultsToUse.filter(r => !dqTeamsMap[r.teamId]);
+
+        const tableRows = activeRes.map((r, idx) => {
+          const teamInfo = g.teams.find(t => t.id === r.teamId);
+          if(!teamInfo) return '';
+          const rank = idx + 1;
+          
+          const plcCell = matchKey === 'overall' ? '<span style="color:var(--accent); font-weight:bold;">BOOYAH</span>' : r.plc;
+          
+          return `
+            <tr class="res-row">
+              <td><div class="rank-box ${rank <= 3 ? 'top3' : ''}">${rank}</div></td>
+              <td><div class="team-name-badge">${escapeHtml(teamInfo.short)}</div></td>
+              <td style="text-align:center;">${plcCell}</td>
+              <td style="text-align:center;">${r.elims}</td>
+              <td style="color:var(--accent);">${r.pts}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const dqRows = dqTeamList.map(t => {
+          return `
+            <tr class="res-row dq-row">
+              <td><div class="rank-box" style="background:#e62934;">-</div></td>
+              <td><div class="team-name-badge">${escapeHtml(t.short)} <span class="dq-tag">DQ</span></div></td>
+              <td>0</td>
+              <td>0</td>
+              <td style="text-decoration:line-through;">0</td>
+            </tr>
+            <tr>
+              <td colspan="5" style="padding:0 0 10px 0;">
+                <div class="dq-reason-box">
+                  Playing with ${escapeHtml(dqTeamsMap[t.id])}
+                  <span>(Team Disqualified)</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
 
         return `
-          <tr class="res-row">
-            <td><div class="rank-box ${rank <= 3 ? 'top3' : ''}">${rank}</div></td>
-            <td>
-              <div class="team-name-badge">${escapeHtml(teamInfo.short)}</div>
-            </td>
-            <td>${plc}</td>
-            <td>${elims}</td>
-            <td style="color:var(--accent);">${pts}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const dqRows = dqTeamList.map(t => {
-        return `
-          <tr class="res-row dq-row">
-            <td><div class="rank-box" style="background:#e62934;">-</div></td>
-            <td>
-              <div class="team-name-badge">${escapeHtml(t.short)} <span class="dq-tag">DQ</span></div>
-            </td>
-            <td>0</td>
-            <td>0</td>
-            <td style="text-decoration:line-through;">0</td>
-          </tr>
-          <tr>
-            <td colspan="5" style="padding:0 0 10px 0;">
-              <div class="dq-reason-box">
-                Playing with ${escapeHtml(dqTeamsMap[t.id])}
-                <span>(Team Disqualified)</span>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      resultHtml = `
-        <div class="result-section">
-          <div class="result-header">
-            <h2>${escapeHtml(g.roundName || 'ROUND 1').toUpperCase()} <span class="latest-badge">RESULT</span></h2>
-          </div>
           <table class="res-table">
             <thead>
               <tr>
                 <th style="width:30px;"></th>
                 <th>TEAM</th>
-                <th>PLC</th>
+                <th>${matchKey === 'overall' ? 'BOOYAH' : 'PLC'}</th>
                 <th>ELIMS</th>
                 <th>PTS</th>
               </tr>
@@ -446,6 +472,24 @@ async function loadTournamentData(userEmail) {
               ${dqRows}
             </tbody>
           </table>
+        `;
+      };
+
+      resultHtml = `
+        <div class="result-section">
+          <div class="result-header">
+            <h2>${escapeHtml(g.roundName || 'ROUND 1').toUpperCase()} <span class="latest-badge">RESULT</span></h2>
+          </div>
+          
+          <div class="tab-container">
+            <div class="res-tab active" onclick="switchTab(this, 'tab-overall')">Overall</div>
+            <div class="res-tab" onclick="switchTab(this, 'tab-m1')">Match 1</div>
+            <div class="res-tab" onclick="switchTab(this, 'tab-m2')">Match 2</div>
+          </div>
+
+          <div id="tab-overall" class="tab-content active">${buildTable('overall')}</div>
+          <div id="tab-m1" class="tab-content">${buildTable('match1')}</div>
+          <div id="tab-m2" class="tab-content">${buildTable('match2')}</div>
         </div>
       `;
     }
@@ -455,7 +499,7 @@ async function loadTournamentData(userEmail) {
       
       <!-- Status Banner -->
       ${teamData.isQualified ? `<div class="status-banner status-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">✅</span> QUALIFIED FOR NEXT ROUND</div>` : ''}
-      ${(!teamData.isQualified && hasResult) ? `<div class="status-banner status-not-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">❌</span> NOT QUALIFIED</div>` : ''}
+      ${(!teamData.isQualified && hasAnyResult) ? `<div class="status-banner status-not-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">❌</span> NOT QUALIFIED</div>` : ''}
 
       <div class="round-header">
         <div class="round-title"><div class="round-label">${escapeHtml(g.groupName).toUpperCase()}</div></div>
