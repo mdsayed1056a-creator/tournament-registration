@@ -64,11 +64,11 @@
   .room-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .room-detail-item { background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: #111; }
   .copy-btn { background: var(--accent); color: #000; border: none; padding: 4px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; cursor: pointer; font-family: 'Hind Siliguri', sans-serif; }
-  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .map-item { background: #fff; padding: 6px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative; }
   .map-item span { position: absolute; top: 12px; left: 12px; background: #000; color: #fff; padding: 3px 10px; font-size: .75rem; font-weight: 800; border-radius: 3px; z-index: 2; }
   .map-item img { width: 100%; height: auto; display: block; margin-bottom: 8px; border-radius: 2px; min-height: 80px; object-fit: cover;}
-  .map-item h4 { text-align: center; font-family: 'Oswald', sans-serif; font-size: 1rem; color: #111; letter-spacing: 1px; }
+  .map-item h4 { text-align: center; font-family: 'Oswald', sans-serif; font-size: .9rem; color: #111; letter-spacing: 1px; }
 
   .paper-section { background: var(--paper); margin: 0 15px 20px; border-radius: 8px; padding: 24px; color: var(--txt-dark); box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
   .paper-section::before, .paper-section::after { content: ''; position: absolute; top: -10px; width: 70px; height: 25px; background: rgba(210, 205, 195, 0.85); backdrop-filter: blur(2px); box-shadow: 0 2px 5px rgba(0,0,0,0.15); z-index: 10; }
@@ -315,12 +315,13 @@ async function loadTournamentData(userEmail) {
     }
 
     let matchCardHtml = '';
-    const hasAnyResult = matchResults.match1 || matchResults.match2 || matchResults.match3;
+    const hasAnyResult = (matchResults.match1 && matchResults.match1.some(r => r.pts > 0)) ||
+                         (matchResults.match2 && matchResults.match2.some(r => r.pts > 0)) ||
+                         (matchResults.match3 && matchResults.match3.some(r => r.pts > 0));
 
     if (!hasAnyResult) {
       let mapsHtml = '';
       if (g.maps && g.maps.length > 0) {
-        // 2. Show 3 maps max
         mapsHtml = g.maps.slice(0, 3).map((m, idx) => `
           <div class="map-item">
             <span>M${idx+1}</span>
@@ -436,7 +437,6 @@ async function loadTournamentData(userEmail) {
           
           let thirdCell = '';
           if (matchKey === 'overall') {
-             // 3. Only number in Overall BOOYAH column
              thirdCell = r.booyah; 
           } else {
              thirdCell = r.plc;
@@ -513,11 +513,15 @@ async function loadTournamentData(userEmail) {
       `;
     }
 
+    // Only show QUALIFIED status if team has played at least one match with positive points
+    const myTeamPlayed = myTeamInGroup && 
+      Object.values(matchResults).some(arr => arr && arr.some(r => r.teamId === myTeamInGroup.id && r.pts > 0));
+
     content.innerHTML = `
       <div style="text-align:center; padding:10px; color:var(--accent); font-weight:bold; font-size:.9rem;">👋 Welcome, ${escapeHtml(userEmail)}</div>
       
-      ${teamData.isQualified ? `<div class="status-banner status-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">✅</span> QUALIFIED FOR NEXT ROUND</div>` : ''}
-      ${(!teamData.isQualified && hasAnyResult) ? `<div class="status-banner status-not-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">❌</span> NOT QUALIFIED</div>` : ''}
+      ${teamData.isQualified && myTeamPlayed ? `<div class="status-banner status-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">✅</span> QUALIFIED FOR NEXT ROUND</div>` : ''}
+      ${(!teamData.isQualified && myTeamPlayed) ? `<div class="status-banner status-not-qualified" style="margin-top:10px; margin-bottom:0; font-size:1rem; padding:10px;"><span style="font-size:1.2rem; display:inline; margin-right:5px;">❌</span> NOT QUALIFIED</div>` : ''}
 
       <div class="round-header">
         <div class="round-title"><div class="round-label">${escapeHtml(g.groupName).toUpperCase()}</div></div>
