@@ -546,10 +546,6 @@ function renderTeamsForAdmin() {
     if (played) {
       if (t.isQualified === true) statusIcon = '✅';
       else if (t.isQualified === false) statusIcon = '❌';
-    } else {
-      // Also show manual qualification status if not played yet
-      if (t.isQualified === true) statusIcon = '✅';
-      else if (t.isQualified === false) statusIcon = '❌';
     }
     
     return `
@@ -780,9 +776,6 @@ window.viewGroupDetails = function(groupId) {
     let statusIcon = '';
     
     if (played && teamFullData) {
-      if (teamFullData.isQualified === true) statusIcon = '✅';
-      else if (teamFullData.isQualified === false) statusIcon = '❌';
-    } else if (teamFullData) {
       if (teamFullData.isQualified === true) statusIcon = '✅';
       else if (teamFullData.isQualified === false) statusIcon = '❌';
     }
