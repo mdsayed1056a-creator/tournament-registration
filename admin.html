@@ -405,6 +405,19 @@ function escapeHtml(s) {
   }[c]));
 }
 
+function hasTeamPlayedMatch(teamId) {
+  for (let g of allGroups) {
+    if (g.matchResults) {
+      for (let mk of ['match1', 'match2', 'match3']) {
+        if (g.matchResults[mk] && g.matchResults[mk].some(r => r.teamId === teamId)) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 function showToast(message) {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
@@ -527,9 +540,13 @@ function renderTeamsForAdmin() {
   }
 
   container.innerHTML = filteredTeams.map(t => {
+    const played = hasTeamPlayedMatch(t.id);
     let statusIcon = '';
-    if (t.isQualified === true) statusIcon = '✅';
-    else if (t.isQualified === false) statusIcon = '❌';
+    
+    if (played) {
+      if (t.isQualified === true) statusIcon = '✅';
+      else if (t.isQualified === false) statusIcon = '❌';
+    }
     
     return `
       <div class="team-card" onclick="openTeamModal('${t.id}')">
@@ -755,16 +772,12 @@ window.viewGroupDetails = function(groupId) {
   
   grid.innerHTML = g.teams.map(t => {
     const teamFullData = allTeams.find(at => at.id === t.id);
+    const played = hasTeamPlayedMatch(t.id);
     let statusIcon = '';
     
-    if (teamFullData) {
-      if (teamFullData.isQualified === true) {
-        statusIcon = '✅';
-      } else if (teamFullData.isQualified === false) {
-        statusIcon = '❌';
-      } else if (g.matchResults && Object.keys(g.matchResults).length > 0) {
-        statusIcon = '❌';
-      }
+    if (played && teamFullData) {
+      if (teamFullData.isQualified === true) statusIcon = '✅';
+      else if (teamFullData.isQualified === false) statusIcon = '❌';
     }
     
     return `
