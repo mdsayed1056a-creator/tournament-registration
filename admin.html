@@ -147,7 +147,6 @@
   .res-table-view td:first-child { color: #fff; font-weight: bold;}
   .res-table-view td:last-child { text-align: right; color: var(--acc); font-weight: bold;}
 
-  /* VIP Style for Top 3 in Admin Saved Results */
   .res-table-view tr.vip-team td:first-child {
     color: var(--accent);
     text-shadow: 0 0 8px var(--glow);
@@ -208,7 +207,7 @@
 
     <div id="area-group" class="content-area">
       <h2>Create New Group</h2>
-      <p style="font-size:.9rem; color:var(--muted); margin-bottom:25px; font-family:'Segoe UI';">Only qualified and new teams will be added automatically to the next available slots.</p>
+      <p style="font-size:.9rem; color:var(--muted); margin-bottom:25px; font-family:'Segoe UI';">Only qualified teams and teams that haven't played yet will be added automatically to the next available slots.</p>
       <div class="form-group">
         <label>Group Name</label>
         <input type="text" id="groupNameInput" placeholder="e.g. GROUP B (NEXT ROUND)" maxlength="20">
@@ -648,18 +647,35 @@ document.getElementById('removeTeamBtn').addEventListener('click', async () => {
   } catch (e) { alert('Error: ' + e.message); }
 });
 
+// 1. Updated Create Group Logic: Qualified or New teams (Never played yet)
 document.getElementById('createGroupBtn').addEventListener('click', async () => {
   const groupName = document.getElementById('groupNameInput').value.trim();
   if (!groupName) return alert('ENTER GROUP NAME');
 
+  // Find teams that are NOT already assigned to any group
   const assignedTeamIds = new Set();
   allGroups.forEach(g => { if(g.teams) g.teams.forEach(t => assignedTeamIds.add(t.id)); });
   
-  const availableTeams = allTeams.filter(t => !assignedTeamIds.has(t.id) && !t.isDisqualified && t.isQualified);
+  // Filter: Not DQ, NOT assigned, AND (isQualified === true OR has never played any match)
+  // To know if they played, we check if they have any matchResults or previous group history. 
+  // Since we reset isQualified to false after creating a group, any team with isQualified === false that isn't in a group has been eliminated.
+  // But new teams have isQualified === undefined.
+  const availableTeams = allTeams.filter(t => {
+    if (assignedTeamIds.has(t.id) || t.isDisqualified) return false;
+    if (t.isQualified === true) return true; // Qualified
+    if (t.isQualified === undefined || t.isQualified === null) return true; // Never played yet (New team)
+    return false; // isQualified === false -> Eliminated
+  });
   
-  if (availableTeams.length === 0) return alert('NO QUALIFIED TEAMS AVAILABLE');
+  if (availableTeams.length === 0) return alert('NO QUALIFIED OR NEW TEAMS AVAILABLE');
 
-  const teamsToAdd = availableTeams.slice(0, 12).map(t => ({ id: t.id, name: t.team_name, short: t.team_short, mail: t.team_mail, logo: t.team_logo }));
+  const teamsToAdd = availableTeams.slice(0, 12).map(t => ({ 
+    id: t.id, 
+    name: t.team_name, 
+    short: t.team_short, 
+    mail: t.team_mail, 
+    logo: t.team_logo 
+  }));
 
   try {
     await addDoc(collection(db, 'groups'), { 
@@ -674,6 +690,8 @@ document.getElementById('createGroupBtn').addEventListener('click', async () => 
       createdAt: serverTimestamp() 
     });
 
+    // Reset isQualified status to false for these teams so they don't show "QUALIFIED" immediately before playing
+    // This also ensures if they lose they stay false.
     for (let t of teamsToAdd) {
       await updateDoc(doc(db, 'teams', t.id), { isQualified: false });
     }
@@ -997,13 +1015,14 @@ document.getElementById('saveResultBtn').addEventListener('click', async () => {
     
     await updateDoc(doc(db, 'groups', groupId), { matchResults: updatedMatchResults });
     
+    // Update isQualified for teams in this group only
     for (let i = 0; i < newResults.length; i++) {
       const teamId = newResults[i].teamId;
       const isQualified = i < topLimit;
       await updateDoc(doc(db, 'teams', teamId), { isQualified });
     }
 
-    showToast(`Match ${matchNum} Committed`);
+    showToast(`Match ${matchNum} Committed & Teams Qualified`);
     await loadExistingGroups();
   } catch (e) { alert('Error: ' + e.message); }
 });
@@ -1048,7 +1067,7 @@ function renderSavedResults() {
         
         let thirdCell = '';
         if (matchKey === 'overall') {
-           thirdCell = r.booyah > 0 ? `<span style="color:var(--accent); font-weight:bold;">BOOYAH ${r.booyah}</span>` : '0';
+           thirdCell = r.booyah; // Only number
         } else {
            thirdCell = r.plc;
         }
@@ -1058,7 +1077,7 @@ function renderSavedResults() {
         return `
           <tr class="${isVip ? 'vip-team' : ''}">
             <td>#${idx+1} ${escapeHtml(teamInfo.short)}</td>
-            <td style="text-align:center;">${thirdCell}</td>
+            <td style="text-align:center; color: ${matchKey === 'overall' ? 'var(--accent)' : 'inherit'}; font-weight: ${matchKey === 'overall' ? 'bold' : 'normal'};">${thirdCell}</td>
             <td style="text-align:center;">${r.elims}</td>
             <td style="color:var(--acc); font-weight:bold; text-align: right;">${r.pts}</td>
           </tr>
