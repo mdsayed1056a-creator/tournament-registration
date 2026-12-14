@@ -123,7 +123,6 @@
   
   .team-name-badge { font-weight: 700; font-size: 1.1rem; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;}
   
-  /* VIP Style for Top 3 */
   .res-row.vip-team .team-name-badge {
     background: linear-gradient(90deg, #f5c518, #d4a30b);
     -webkit-background-clip: text;
@@ -321,7 +320,8 @@ async function loadTournamentData(userEmail) {
     if (!hasAnyResult) {
       let mapsHtml = '';
       if (g.maps && g.maps.length > 0) {
-        mapsHtml = g.maps.slice(0, 2).map((m, idx) => `
+        // 2. Show 3 maps max
+        mapsHtml = g.maps.slice(0, 3).map((m, idx) => `
           <div class="map-item">
             <span>M${idx+1}</span>
             <img src="https://via.placeholder.com/200x100/333/fff?text=${m}" alt="${m}">
@@ -406,13 +406,11 @@ async function loadTournamentData(userEmail) {
         }
       }
 
-      // Build tabs for admin saved results
       const buildTable = (matchKey) => {
         let resultsToUse = [];
         
         if (matchKey === 'overall') {
           const overallMap = {};
-          // Calculate overall by summing up points and counting Booyahs (PLC=1)
           ['match1', 'match2', 'match3'].forEach(mk => {
             if (matchResults[mk]) {
               matchResults[mk].forEach(r => {
@@ -438,21 +436,19 @@ async function loadTournamentData(userEmail) {
           
           let thirdCell = '';
           if (matchKey === 'overall') {
-             // Show Booyah count for overall
-             thirdCell = r.booyah > 0 ? `<span style="color:var(--accent); font-weight:bold;">BOOYAH ${r.booyah}</span>` : '0';
+             // 3. Only number in Overall BOOYAH column
+             thirdCell = r.booyah; 
           } else {
-             // Show PLC for specific matches
              thirdCell = r.plc;
           }
           
-          // VIP styling for top 3 (Overal)
           const isVip = matchKey === 'overall' && idx < 3;
 
           return `
             <tr class="res-row ${isVip ? 'vip-team' : ''}">
               <td><div class="rank-box ${rank <= 3 ? 'top3' : ''}">${rank}</div></td>
               <td><div class="team-name-badge">${escapeHtml(teamInfo.short)}</div></td>
-              <td style="text-align:center; font-size: 1rem;">${thirdCell}</td>
+              <td style="text-align:center; color: ${matchKey === 'overall' ? 'var(--accent)' : 'inherit'}; font-weight: ${matchKey === 'overall' ? 'bold' : 'normal'};">${thirdCell}</td>
               <td style="text-align:center;">${r.elims}</td>
               <td style="color:var(--accent);">${r.pts}</td>
             </tr>
